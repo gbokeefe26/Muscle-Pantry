@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Muscle Pantry | Build 37.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Playfair+Display:wght@700;900&display=swap');
+:root{--primary:#00b894;--primary-dark:#009376;--primary-glow:rgba(0,184,148,0.15);--bg:#f4f6f8;--surface:#fff;--border:#e2e8f0;--text-main:#1a202c;--text-muted:#636e72;--accent:#0984e3;--warn:#e17055;--gold:#f39c12;--shadow:0 4px 15px rgba(0,0,0,0.05);--shadow-lg:0 10px 30px rgba(0,0,0,0.08);}
+*{box-sizing:border-box;}body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text-main);margin:0;padding-bottom:120px;overflow-x:hidden;}
+.container{max-width:900px;margin:0 auto;padding:0 20px;display:none;}
+
+/* Onboarding */
+#onboarding{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#a8e063,#56ab2f);z-index:5000;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;}
+.ob-card{background:var(--surface);padding:36px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.ob-card h2{font-family:'Playfair Display',serif;margin-top:0;font-weight:900;font-size:1.5rem;}
+.ob-card p{color:var(--text-muted);font-size:0.9rem;line-height:1.5;}
+.ob-card input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid var(--border);font-family:'DM Sans';font-size:1rem;}
+.ob-btn{width:100%;padding:16px;background:var(--primary);color:white;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:1rem;text-transform:uppercase;letter-spacing:1px;font-family:'DM Sans';margin-top:12px;}
+.ob-btn:hover{background:var(--primary-dark);}
+.ob-btn-ghost{background:none;color:var(--primary);border:2px solid var(--primary);margin-top:8px;}
+.ob-step{display:none;}.ob-step.active{display:block;}
+.ob-progress{display:flex;gap:6px;margin-bottom:20px;}
+.ob-dot{flex:1;height:4px;border-radius:4px;background:#e2e8f0;}.ob-dot.done{background:var(--primary);}
+.preset-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0;}
+.preset-btn{padding:12px 8px;border-radius:10px;border:2px solid var(--border);background:var(--surface);cursor:pointer;text-align:center;font-family:'DM Sans';font-weight:700;font-size:0.8rem;transition:0.15s;}
+.preset-btn.active{border-color:var(--primary);background:#e8f8f5;}
+.preset-btn:hover{border-color:var(--primary);}
+.preset-btn .ptitle{font-size:0.85rem;font-weight:800;color:var(--text-main);}
+.preset-btn .psub{font-size:0.7rem;color:var(--text-muted);margin-top:4px;}
+.goal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ob-grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;max-height:220px;overflow-y:auto;padding:4px;}
+.ob-chip{padding:8px 14px;border-radius:20px;border:2px solid var(--border);background:var(--bg);font-size:0.82rem;font-weight:700;cursor:pointer;transition:0.15s;font-family:'DM Sans';}
+.ob-chip.selected{border-color:var(--primary);background:#e8f8f5;color:var(--primary-dark);}
+
+/* Login fallback */
+.login-link{text-align:center;margin-top:16px;font-size:0.85rem;color:var(--text-muted);}
+.login-link a{color:var(--primary);cursor:pointer;font-weight:700;text-decoration:none;}
+.pass-wrap{position:relative;width:100%;}.pass-wrap input{width:100%;padding-right:48px;}
+.pass-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.1rem;padding:4px;display:flex;align-items:center;}
+
+/* Header */
+#sticky-header{position:sticky;top:0;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);z-index:1000;padding:14px 0 10px;border-bottom:1px solid var(--border);box-shadow:var(--shadow);}
+h1{font-family:'Playfair Display',serif;color:var(--primary);text-align:center;margin:0;font-size:1.6rem;font-weight:900;}
+.header-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+.goal-badge{background:var(--primary);color:white;padding:4px 12px;border-radius:20px;font-size:0.78rem;font-weight:700;}
+.search-wrapper{display:flex;gap:10px;margin-top:8px;}
+#search-bar{flex-grow:1;padding:11px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:0.95rem;font-family:'DM Sans';}
+#search-bar:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow);}
+.btn-sm{border:none;padding:0 16px;border-radius:12px;cursor:pointer;font-weight:700;font-family:'DM Sans';font-size:0.82rem;}
+.btn-dark{background:var(--text-main);color:white;}
+
+/* Tabs */
+.tab-nav{display:flex;gap:4px;margin:14px 0 10px;background:var(--surface);border-radius:12px;padding:4px;border:1px solid var(--border);}
+.tab-btn{flex:1;padding:9px;text-align:center;font-weight:700;font-size:0.82rem;border-radius:10px;cursor:pointer;color:var(--text-muted);border:none;background:none;font-family:'DM Sans';}
+.tab-btn.active{background:var(--primary);color:white;}
+
+/* Tracker */
+.tracker-section{display:none;}.tracker-section.visible{display:block;}
+.rings-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.ring-card{background:var(--surface);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;}
+.ring-svg{width:76px;height:76px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:6;}.ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease;}
+.ring-fill.pro{stroke:var(--primary);}.ring-fill.cal{stroke:var(--accent);}.ring-fill.carb{stroke:var(--gold);}.ring-fill.fat{stroke:var(--warn);}
+.ring-center{position:absolute;top:12px;left:0;right:0;width:76px;height:76px;margin:0 auto;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.ring-val{font-size:1rem;font-weight:800;}
+.ring-label{font-size:0.58rem;text-transform:uppercase;font-weight:700;color:var(--text-muted);margin-top:4px;}
+.ring-target{font-size:0.6rem;color:var(--text-muted);margin-top:2px;font-weight:600;}
+.smart-tip{background:linear-gradient(135deg,#e8f8f5,#f0fff4);border:1px solid var(--primary);padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:0.83rem;font-weight:600;line-height:1.5;}
+.smart-tip strong{color:var(--primary-dark);}
+.meal-log{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;margin-bottom:14px;}
+.meal-log-header{padding:12px 14px;font-weight:800;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+.meal-entry{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.meal-entry:last-child{border-bottom:none;}
+.meal-entry-name{font-weight:700;font-size:0.85rem;}
+.meal-entry-time{font-size:0.72rem;color:var(--text-muted);}
+.meal-entry-macros{display:flex;gap:8px;font-size:0.72rem;font-weight:700;color:var(--text-muted);}
+.meal-entry-macros .pro{color:var(--primary);}
+.meal-entry-del{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;margin-left:8px;}
+.meal-entry-del:hover{background:#fee;border-color:var(--warn);color:var(--warn);}
+.empty-log{padding:28px 14px;text-align:center;color:var(--text-muted);font-size:0.85rem;}
+.quick-add{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);padding:14px;margin-bottom:14px;}
+.quick-add-title{font-size:0.7rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.5px;}
+.quick-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.quick-chip{padding:5px 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);font-size:0.75rem;font-weight:700;cursor:pointer;color:var(--text-main);font-family:'DM Sans';}
+.quick-chip:hover{border-color:var(--primary);color:var(--primary);}
+.week-view{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);padding:14px;margin-bottom:14px;}
+.week-title{font-size:0.7rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);margin-bottom:10px;}
+.week-bars{display:flex;gap:5px;align-items:flex-end;height:70px;}
+.week-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.week-bar{width:100%;border-radius:6px 6px 0 0;background:#e2e8f0;min-height:4px;transition:0.3s;}
+.week-bar.hit{background:var(--primary);}.week-bar.partial{background:var(--gold);}.week-bar.today{box-shadow:0 0 0 2px var(--primary);border-radius:6px;}
+.week-label{font-size:0.6rem;font-weight:700;color:var(--text-muted);}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;}
+.settings-item{display:flex;flex-direction:column;gap:4px;}
+.settings-item label{font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);}
+.settings-item input{padding:10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans';font-size:1rem;font-weight:700;}
+
+/* Pantry */
+.pantry-section{display:none;}.pantry-section.visible{display:block;}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px;}
+.dash-card{background:var(--surface);padding:14px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.dash-title{font-size:0.68rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);margin-bottom:4px;}
+.dash-value{font-size:0.95rem;font-weight:800;color:var(--primary);}
+.dash-sub{font-size:0.6rem;color:var(--text-muted);margin-top:3px;font-style:italic;}
+.add-row{display:flex;gap:8px;margin-bottom:8px;}
+.add-row input{flex-grow:1;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-family:'DM Sans';font-size:0.88rem;}
+.dept-card{margin-top:8px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;}
+.dept-trigger{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:0.92rem;}
+.dept-trigger .arrow{transition:transform 0.2s;font-size:0.75rem;color:var(--text-muted);}
+.dept-card.active .arrow{transform:rotate(180deg);}
+.dept-content{display:none;padding:0 10px 10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;}
+.dept-card.active .dept-content{display:grid;}
+.dept-card.active .dept-trigger{color:var(--primary);border-bottom:1px solid var(--border);margin-bottom:8px;}
+.item{background:var(--bg);padding:8px 10px;border-radius:10px;display:flex;align-items:center;font-size:0.82rem;border:2px solid transparent;cursor:pointer;transition:0.15s;font-weight:600;}
+.item.selected{border-color:var(--primary);background:#e8f8f5;}
+.item input[type=checkbox]{margin-right:7px;transform:scale(1.15);accent-color:var(--primary);pointer-events:none;}
+.info-btn{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1px solid #ccc;background:white;color:#888;font-size:0.6rem;cursor:pointer;font-weight:bold;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+
+/* Search Results Indicator */
+.search-results-label{font-size:0.75rem;color:var(--text-muted);font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:0.5px;}
+.ext-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:0.6rem;font-weight:700;background:#eef2ff;color:#5b6abf;margin-left:6px;}
+
+/* Filters & Recipe Cards */
+.filter-section{margin:14px 0 6px;}
+.filter-label{font-size:0.68rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);margin-bottom:5px;}
+.filter-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;}
+.chip{padding:4px 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:0.72rem;font-weight:700;cursor:pointer;color:var(--text-muted);font-family:'DM Sans';}
+.chip.active{background:var(--primary);color:white;border-color:var(--primary);}
+.chip:hover:not(.active){border-color:var(--primary);color:var(--primary);}
+.recipe-grid{display:grid;gap:10px;}
+.recipe-card{background:var(--surface);padding:16px;border-radius:14px;border-left:5px solid var(--primary);cursor:pointer;box-shadow:var(--shadow);transition:0.2s;}
+.recipe-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.recipe-card.partial{border-left-color:var(--gold);}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.rc-badges{display:flex;gap:3px;flex-wrap:wrap;}
+.badge{padding:2px 6px;border-radius:6px;font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.badge-cuisine{background:#eef2ff;color:#5b6abf;}.badge-time{background:#fef3e2;color:#b87a2b;}.badge-meal{background:#fce4ec;color:#c0392b;}
+.rc-match{font-size:0.72rem;font-weight:800;white-space:nowrap;}.rc-match.full{color:var(--primary);}.rc-match.pm{color:var(--gold);}
+.rc-name{font-weight:800;font-size:1rem;margin-bottom:2px;}
+.rc-desc{font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;line-height:1.4;}
+.rc-macros{display:flex;gap:8px;font-size:0.72rem;font-weight:700;}.rc-macros span{color:var(--text-muted);}
+.rc-missing{margin-top:6px;padding:6px 8px;background:#fff8e1;border-radius:8px;font-size:0.72rem;color:#b87a2b;font-weight:600;}
+.footer{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(255,255,255,1) 60%,rgba(255,255,255,0));padding:30px 20px 18px;text-align:center;z-index:1000;display:none;}
+#gen-btn{background:var(--primary);color:white;border:none;padding:15px 40px;font-weight:800;border-radius:50px;cursor:pointer;font-size:0.95rem;text-transform:uppercase;box-shadow:0 10px 20px rgba(0,184,148,0.3);font-family:'DM Sans';}
+#gen-btn:hover{transform:scale(1.02);}
+.sel-count{display:inline-block;background:white;color:var(--primary);padding:2px 10px;border-radius:20px;font-size:0.78rem;margin-left:8px;font-weight:800;}
+
+/* Modals */
+.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px;}
+.modal{background:var(--surface);padding:30px;border-radius:20px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,0.2);}
+.modal h2{font-family:'Playfair Display',serif;margin-top:0;font-size:1.5rem;}
+.modal h4{color:var(--accent);margin:18px 0 6px;text-transform:uppercase;font-size:0.78rem;letter-spacing:1px;}
+.modal-tracker{margin:14px 0;background:var(--bg);padding:14px;border-radius:14px;border:1px solid var(--border);}
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+.macro-item{text-align:center;}.macro-item .val{font-size:1.1rem;font-weight:800;}.macro-item .ml{font-size:0.62rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;}
+.macro-item.pro .val{color:var(--primary);}.macro-item.cal .val{color:var(--accent);}.macro-item.carb .val{color:var(--gold);}.macro-item.fat .val{color:var(--warn);}
+.progress-bg{background:#e2e8f0;height:7px;border-radius:10px;overflow:hidden;margin:5px 0;}
+.progress-fill{background:var(--primary);height:100%;width:0%;transition:1s ease-in-out;border-radius:10px;}
+.serving-control{display:flex;align-items:center;gap:8px;}
+.serving-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--surface);font-size:0.95rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.serving-btn:hover{border-color:var(--primary);color:var(--primary);}
+.ing-list{background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);}
+.ing-item{padding:4px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-weight:600;font-size:0.82rem;}
+.ing-item:last-child{border-bottom:none;}.ing-item .have{color:var(--primary);}.ing-item .need{color:var(--warn);}
+.step-box{background:var(--surface);padding:12px;border-radius:12px;margin-bottom:6px;border-left:4px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,0.03);border:1px solid var(--border);line-height:1.55;font-size:0.85rem;color:var(--text-muted);}
+.step-box strong{color:var(--text-main);}
+.chef-note{background:linear-gradient(135deg,#e8f8f5,#f0fff4);border:1px solid var(--primary);padding:12px;border-radius:12px;margin-top:14px;font-size:0.84rem;line-height:1.5;}
+.chef-note strong{color:var(--primary-dark);}
+.modal-actions{display:flex;gap:8px;margin-top:20px;}
+.modal-actions button{flex:1;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;font-family:'DM Sans';text-transform:uppercase;font-size:0.8rem;letter-spacing:0.5px;}
+.btn-cook{background:var(--primary);color:white;border:none;}.btn-back{background:var(--bg);color:var(--text-main);border:1px solid var(--border);}
+@media(max-width:600px){.rings-row{grid-template-columns:repeat(2,1fr);}.dashboard,.settings-grid,.goal-row,.preset-row{grid-template-columns:1fr;}.macro-grid{grid-template-columns:repeat(2,1fr);}.dept-content{grid-template-columns:1fr 1fr;}.modal{padding:20px;}}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+<div class="ob-card">
+<div class="ob-step active" id="ob-1">
+    <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+    <h2>Welcome to The Muscle Pantry</h2>
+    <p>Your kitchen. Your goals. Meals that actually hit your macros — built from whatever you've got in the fridge.</p>
+    <input type="text" id="ob-name" placeholder="What should we call you?">
+    <input type="email" id="ob-email" placeholder="Email address">
+    <div class="pass-wrap"><input type="password" id="ob-pass" placeholder="Create a password (6+ characters)"><button type="button" class="pass-eye" onclick="togglePass('ob-pass',this)">👁</button></div>
+    <div id="ob-error" style="color:var(--warn);font-size:0.82rem;font-weight:700;margin-top:6px;display:none;"></div>
+    <button class="ob-btn" onclick="obNext(2)">LET'S GO</button>
+    <div style="text-align:center;margin:12px 0 8px;color:var(--text-muted);font-size:0.8rem;font-weight:700;">— or —</div>
+    <button class="ob-btn" onclick="googleSignIn()" style="background:white;color:var(--text-main);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0124 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 01-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+        Continue with Google
+    </button>
+    <div class="login-link">Already have an account? <a onclick="obLogin()">Sign in</a></div>
+</div>
+<div class="ob-step" id="ob-2">
+    <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot"></div></div>
+    <h2>Set Your Targets</h2>
+    <p>Pick a preset, enter your own numbers, or let us calculate the right targets for your body.</p>
+    <div class="preset-row">
+        <div class="preset-btn" onclick="obPreset('cut')"><div class="ptitle">Cut</div><div class="psub">180g P · 1800 cal</div></div>
+        <div class="preset-btn active" onclick="obPreset('build')"><div class="ptitle">Build</div><div class="psub">150g P · 2400 cal</div></div>
+        <div class="preset-btn" onclick="obPreset('maintain')"><div class="ptitle">Maintain</div><div class="psub">130g P · 2100 cal</div></div>
+    </div>
+    <div class="goal-row"><div class="settings-item"><label>Daily Protein (g)</label><input type="number" id="ob-pro" value="150"></div><div class="settings-item"><label>Daily Calories</label><input type="number" id="ob-cal" value="2400"></div></div>
+    <div class="goal-row"><div class="settings-item"><label>Daily Carbs (g)</label><input type="number" id="ob-carb" value="260"></div><div class="settings-item"><label>Daily Fat (g)</label><input type="number" id="ob-fat" value="75"></div></div>
+    <button class="ob-btn" onclick="obNext(3)">NEXT</button>
+    <button class="ob-btn ob-btn-ghost" onclick="obNext('calc')">I DON'T KNOW MY NUMBERS — HELP ME</button>
+</div>
+<div class="ob-step" id="ob-calc">
+    <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot"></div></div>
+    <h2>Let's Find Your Numbers</h2>
+    <p>Answer a few questions and we'll calculate daily targets personalized to your body, lifestyle, and goals.</p>
+    <div class="goal-row">
+        <div class="settings-item"><label>Gender</label><select id="calc-gender" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans';font-size:1rem;font-weight:700;width:100%;"><option value="male">Male</option><option value="female">Female</option></select></div>
+        <div class="settings-item"><label>Age</label><input type="number" id="calc-age" placeholder="e.g. 28"></div>
+    </div>
+    <div class="goal-row">
+        <div class="settings-item"><label>Height (ft)</label><input type="number" id="calc-ft" placeholder="5" step="1"></div>
+        <div class="settings-item"><label>Height (in)</label><input type="number" id="calc-in" placeholder="10" step="1"></div>
+    </div>
+    <div class="goal-row">
+        <div class="settings-item"><label>Weight (lbs)</label><input type="number" id="calc-lbs" placeholder="175"></div>
+        <div class="settings-item"><label>Activity Level</label><select id="calc-activity" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans';font-size:1rem;font-weight:700;width:100%;"><option value="1.2">Sedentary (desk job)</option><option value="1.375" selected>Light (1-3x/week)</option><option value="1.55">Active (3-5x/week)</option><option value="1.725">Very Active (6-7x/week)</option></select></div>
+    </div>
+    <div class="settings-item" style="margin-top:8px;"><label>Primary Goal</label><select id="calc-goal" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans';font-size:1rem;font-weight:700;width:100%;"><option value="cut">Lose Fat (calorie deficit)</option><option value="build" selected>Build Muscle (calorie surplus)</option><option value="maintain">Maintain Current Weight</option></select></div>
+    <div id="calc-result" style="display:none;margin-top:14px;background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--border);">
+        <div style="font-size:0.75rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);margin-bottom:8px;">Your Recommended Targets</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;" id="calc-nums"></div>
+    </div>
+    <button class="ob-btn" onclick="runCalc()" id="calc-run-btn">CALCULATE</button>
+    <button class="ob-btn" onclick="applyCalcAndNext()" id="calc-apply-btn" style="display:none;">USE THESE TARGETS → NEXT</button>
+    <button class="ob-btn ob-btn-ghost" onclick="obNext(2)">← BACK TO MANUAL ENTRY</button>
+</div>
+<div class="ob-step" id="ob-3">
+    <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot done"></div></div>
+    <h2>Stock Your Pantry</h2>
+    <p>Tap the items you usually keep at home. This helps us find meals you can make right now.</p>
+    <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-top:10px;">Proteins</div>
+    <div class="ob-grid" id="ob-proteins"></div>
+    <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-top:6px;">Staples & Carbs</div>
+    <div class="ob-grid" id="ob-staples"></div>
+    <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-top:6px;">Essentials</div>
+    <div class="ob-grid" id="ob-essentials"></div>
+    <button class="ob-btn" onclick="obFinish()">START COOKING</button>
+    <button class="ob-btn ob-btn-ghost" onclick="obFinish()">SKIP FOR NOW</button>
+</div>
+<div class="ob-step" id="ob-login">
+    <h2>Welcome Back</h2>
+    <input type="email" id="ob-login-email" placeholder="Email address">
+    <div class="pass-wrap"><input type="password" id="ob-login-pass" placeholder="Password"><button type="button" class="pass-eye" onclick="togglePass('ob-login-pass',this)">👁</button></div>
+    <div id="login-error" style="color:var(--warn);font-size:0.82rem;font-weight:700;margin-top:6px;display:none;"></div>
+    <button class="ob-btn" onclick="obDoLogin()">SIGN IN</button>
+    <div style="text-align:center;margin:12px 0 8px;color:var(--text-muted);font-size:0.8rem;font-weight:700;">— or —</div>
+    <button class="ob-btn" onclick="googleSignIn()" style="background:white;color:var(--text-main);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0124 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 01-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+        Continue with Google
+    </button>
+    <div class="login-link"><a onclick="obBackToRegister()">← Create an account</a></div>
+</div>
+</div>
+</div>
+
+<div class="container" id="app-content">
+<div id="sticky-header">
+    <h1>THE MUSCLE PANTRY</h1>
+    <div class="header-meta">
+        <strong id="user-greeting" style="font-size:0.82rem;"></strong>
+        <span class="goal-badge" id="goal-display">Goal: <span id="display-goal"></span>g protein</span>
+    </div>
+    <div class="search-wrapper">
+        <input type="text" id="search-bar" placeholder="Search 250+ ingredients...">
+        <button class="btn-sm btn-dark" onclick="clearSearch()">HOME</button>
+    </div>
+</div>
+<div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('tracker')">Today</button>
+    <button class="tab-btn" onclick="switchTab('pantry')">Pantry</button>
+    <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+</div>
+<div class="tracker-section visible" id="tab-tracker">
+    <div class="rings-row" id="rings-row"></div>
+    <div class="smart-tip" id="smart-tip"></div>
+    <div class="meal-log" id="meal-log"></div>
+    <div class="quick-add"><div class="quick-add-title">Quick Add a Snack</div><div class="quick-chips" id="quick-chips"></div></div>
+    <div class="week-view"><div class="week-title">Your Last 7 Days (Protein)</div><div class="week-bars" id="week-bars"></div></div>
+</div>
+<div class="pantry-section" id="tab-pantry">
+    <div class="dashboard">
+        <div class="dash-card"><div class="dash-title">Top Ingredient</div><div class="dash-value" id="pattern-text">No history yet</div><div class="dash-sub">Improves with usage.</div></div>
+        <div class="dash-card"><div class="dash-title">Pantry Status</div><div class="dash-value" id="shop-text" style="color:var(--accent);">Select items</div><div class="dash-sub">Analyzes gaps for meals.</div></div>
+    </div>
+    <div id="pantry-root"></div>
+    <div id="search-ext-results"></div>
+    <div id="recipe-output" style="display:none;">
+        <div class="filter-section"><div class="filter-label">Filter Meals</div><div class="filter-row" id="filter-cuisine"></div><div class="filter-row" id="filter-meal"></div><div class="filter-row" id="filter-time"></div></div>
+        <div id="recipe-count" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;margin-bottom:6px;"></div>
+        <div class="recipe-grid" id="recipe-list"></div>
+    </div>
+</div>
+<div class="pantry-section" id="tab-settings">
+    <!-- Profile Section -->
+    <div style="background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);padding:22px;margin-top:4px;">
+        <h2 style="font-family:'Playfair Display',serif;margin-top:0;font-size:1.3rem;">Profile</h2>
+        <div class="settings-item" style="margin-bottom:10px;"><label>Display Name</label><input type="text" id="set-name" value="" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans';font-size:1rem;font-weight:700;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);margin-top:8px;">
+            <div><div style="font-weight:700;font-size:0.9rem;">Meals Logged</div><div style="font-size:0.78rem;color:var(--text-muted);">All time</div></div>
+            <div style="font-weight:800;font-size:1.1rem;color:var(--primary);" id="stat-meals">0</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);">
+            <div><div style="font-weight:700;font-size:0.9rem;">Recipes Cooked</div><div style="font-size:0.78rem;color:var(--text-muted);">Unique ingredients used</div></div>
+            <div style="font-weight:800;font-size:1.1rem;color:var(--accent);" id="stat-cooked">0</div>
+        </div>
+    </div>
+    <!-- Daily Targets -->
+    <div style="background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);padding:22px;margin-top:10px;">
+        <h2 style="font-family:'Playfair Display',serif;margin-top:0;font-size:1.3rem;">Daily Targets</h2>
+        <p style="color:var(--text-muted);font-size:0.82rem;margin-top:-4px;">Changes take effect immediately.</p>
+        <div class="settings-grid">
+            <div class="settings-item"><label>Protein (g)</label><input type="number" id="set-protein" value="150"></div>
+            <div class="settings-item"><label>Calories</label><input type="number" id="set-cal" value="2200"></div>
+            <div class="settings-item"><label>Carbs (g)</label><input type="number" id="set-carb" value="250"></div>
+            <div class="settings-item"><label>Fat (g)</label><input type="number" id="set-fat" value="70"></div>
+        </div>
+        <button onclick="saveSettings()" style="width:100%;padding:13px;background:var(--primary);color:white;border:none;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px;font-family:'DM Sans';font-size:0.9rem;text-transform:uppercase;">Save Targets</button>
+    </div>
+    <!-- Data & Account -->
+    <div style="background:var(--surface);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--border);padding:22px;margin-top:10px;">
+        <h2 style="font-family:'Playfair Display',serif;margin-top:0;font-size:1.3rem;">Data & Account</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+            <button onclick="clearTodayLog()" style="width:100%;padding:12px;background:var(--bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;font-weight:700;cursor:pointer;font-family:'DM Sans';font-size:0.85rem;">Clear Today's Meal Log</button>
+            <button onclick="clearUserLibrary()" style="width:100%;padding:12px;background:var(--bg);color:var(--text-main);border:1px solid var(--border);border-radius:10px;font-weight:700;cursor:pointer;font-family:'DM Sans';font-size:0.85rem;">Reset Your Items Library</button>
+            <button onclick="signOut()" style="width:100%;padding:12px;background:var(--warn);color:white;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-family:'DM Sans';font-size:0.85rem;text-transform:uppercase;">Sign Out</button>
+        </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;padding-bottom:20px;color:var(--text-muted);font-size:0.72rem;font-weight:600;">The Muscle Pantry · Build 37.0</div>
+</div>
+</div>
+<div class="footer" id="main-footer"><button id="gen-btn" onclick="generateRecipes()">Open the Pantry<span class="sel-count" id="sel-count">0</span></button></div>
+
+<div id="overlay-info" class="overlay" onclick="this.style.display='none'"><div class="modal" onclick="event.stopPropagation()"><h2 id="m-name"></h2><div id="m-pro" style="font-size:2rem;font-weight:900;margin:8px 0;color:var(--primary);"></div><p id="m-desc" style="color:var(--text-muted);line-height:1.5;"></p><button onclick="document.getElementById('overlay-info').style.display='none'" style="margin-top:16px;width:100%;padding:13px;cursor:pointer;background:var(--text-main);color:white;border:none;border-radius:10px;font-weight:bold;font-family:'DM Sans';">CLOSE</button></div></div>
+<div id="overlay-recipe" class="overlay" onclick="this.style.display='none'"><div class="modal" onclick="event.stopPropagation()"><div id="recipe-content"></div><div class="modal-actions"><button class="btn-cook" onclick="logRecipe()">Log &amp; Mark Cooked</button><button class="btn-back" onclick="document.getElementById('overlay-recipe').style.display='none'">Back</button></div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// ===========================================
+// FIREBASE INIT
+// ===========================================
+firebase.initializeApp({
+    apiKey:"AIzaSyCKULA2cld9CfskEFjL1WDdu1ULgu1rn68",
+    authDomain:"themusclepantry.firebaseapp.com",
+    projectId:"themusclepantry",
+    storageBucket:"themusclepantry.firebasestorage.app",
+    messagingSenderId:"856483677483",
+    appId:"1:856483677483:web:c54ab74eac553ca3a8316e"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+let fbUID=null;
+
+// ===========================================
+// STATE
+// ===========================================
+let currentUser=null,targets={p:150,cal:2400,cb:260,f:75},selectedItems=new Set(),cookedHistory={},dailyLog={},activeRecipe=null,currentServings=1,activeFilters={cuisine:'All',meal:'All',time:'All'},lastResults=[],obSelected=new Set();
+function todayKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function todayMeals(){return(dailyLog[todayKey()]||{meals:[]}).meals;}
+function todayTotals(){return todayMeals().reduce((a,x)=>({p:a.p+x.p,cal:a.cal+x.cal,cb:a.cb+x.cb,f:a.f+x.f}),{p:0,cal:0,cb:0,f:0});}
+
+// ===========================================
+// FIRESTORE SYNC
+// ===========================================
+async function saveToCloud(){
+    if(!fbUID)return;
+    try{await db.collection('users').doc(fbUID).set({
+        name:currentUser,targets,cookedHistory,
+        userLibrary:pantryData["Your Items"]||[],
+        dailyLog,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});}catch(e){console.log('Cloud save error:',e);}
+}
+async function loadFromCloud(){
+    if(!fbUID)return false;
+    try{
+        const snap=await db.collection('users').doc(fbUID).get();
+        if(snap.exists){
+            const d=snap.data();
+            if(d.name)currentUser=d.name;
+            if(d.targets)targets=d.targets;
+            if(d.cookedHistory)cookedHistory=d.cookedHistory;
+            if(d.userLibrary)pantryData["Your Items"]=d.userLibrary;
+            if(d.dailyLog)dailyLog=d.dailyLog;
+            return true;
+        }
+    }catch(e){console.log('Cloud load error:',e);}
+    return false;
+}
+function saveDailyLog(){saveToCloud();}
+function debouncedSave(){clearTimeout(window._saveTimer);window._saveTimer=setTimeout(saveToCloud,2000);}
+
+// ===========================================
+// FIREBASE AUTH STATE LISTENER
+// ===========================================
+auth.onAuthStateChanged(async(user)=>{
+    if(user){
+        fbUID=user.uid;
+        await loadFromCloud();
+        if(!currentUser)currentUser=user.displayName||user.email||'Chef';
+        launchApp();
+    }else{
+        fbUID=null;
+        initOnboardingChips();
+    }
+});
+
+// ===========================================
+// ONBOARDING
+// ===========================================
+const obProteins=["Chicken Breast","Ground Turkey","Lean Ground Beef","Whole Eggs","Salmon","Shrimp","Bacon","Canned Tuna","Tofu","Pork Chops"];
+const obStaples=["Basmati Rice","Spaghetti","Oats","Quinoa","Black Beans","Flour Tortilla","Peanut Butter","Sourdough","Pita Bread","Bagels"];
+const obEssentials=["Olive Oil","Salt","Black Pepper","Garlic","Onion","Butter","Soy Sauce","Tomato Paste","Cheddar","Greek Yogurt"];
+
+function initOnboardingChips(){
+    ["ob-proteins","ob-staples","ob-essentials"].forEach((id,i)=>{
+        const items=[obProteins,obStaples,obEssentials][i];
+        const el=document.getElementById(id);
+        if(el)el.innerHTML=items.map(n=>`<div class="ob-chip" onclick="obToggle(this,'${n.replace(/'/g,"\\'")}')">${n}</div>`).join('');
+    });
+}
+function showObError(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';}
+function hideObError(id){document.getElementById(id).style.display='none';}
+function togglePass(id,btn){const inp=document.getElementById(id);if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}else{inp.type='password';btn.textContent='👁';}}
+function obToggle(el,name){el.classList.toggle('selected');if(obSelected.has(name))obSelected.delete(name);else obSelected.add(name);}
+function obNext(step){
+    if(step===2){
+        const n=document.getElementById('ob-name').value.trim();
+        const e=document.getElementById('ob-email').value.trim();
+        const p=document.getElementById('ob-pass').value;
+        if(!n)return showObError('ob-error','Enter your name to get started.');
+        if(!e||!e.includes('@'))return showObError('ob-error','Enter a valid email address.');
+        if(p.length<6)return showObError('ob-error','Password must be at least 6 characters.');
+        hideObError('ob-error');
+    }
+    document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById('ob-'+step).classList.add('active');
+}
+function obPreset(type){
+    const presets={cut:{p:180,cal:1800,cb:150,f:55},build:{p:150,cal:2400,cb:260,f:75},maintain:{p:130,cal:2100,cb:230,f:65}};
+    const v=presets[type];
+    document.getElementById('ob-pro').value=v.p;document.getElementById('ob-cal').value=v.cal;
+    document.getElementById('ob-carb').value=v.cb;document.getElementById('ob-fat').value=v.f;
+    document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+function obLogin(){document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));document.getElementById('ob-login').classList.add('active');}
+function obBackToRegister(){document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));document.getElementById('ob-1').classList.add('active');}
+
+// Firebase Email/Password Login
+async function obDoLogin(){
+    const email=document.getElementById('ob-login-email').value.trim();
+    const pass=document.getElementById('ob-login-pass').value;
+    if(!email||!pass)return showObError('login-error','Enter your email and password.');
+    hideObError('login-error');
+    try{await auth.signInWithEmailAndPassword(email,pass);}
+    catch(e){
+        const msg=e.code==='auth/user-not-found'?'No account found with this email.':
+                  e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'Incorrect password.':
+                  e.code==='auth/invalid-email'?'Invalid email address.':
+                  'Sign in failed. Please try again.';
+        showObError('login-error',msg);
+    }
+}
+
+// Firebase Email/Password Registration (called at end of onboarding)
+async function obFinish(){
+    const name=document.getElementById('ob-name').value.trim()||'Chef';
+    const email=document.getElementById('ob-email').value.trim();
+    const pass=document.getElementById('ob-pass').value;
+    targets={p:parseInt(document.getElementById('ob-pro').value)||150,cal:parseInt(document.getElementById('ob-cal').value)||2400,cb:parseInt(document.getElementById('ob-carb').value)||260,f:parseInt(document.getElementById('ob-fat').value)||75};
+    currentUser=name;
+    obSelected.forEach(n=>selectedItems.add(n));
+    if(email&&pass){
+        try{
+            const cred=await auth.createUserWithEmailAndPassword(email,pass);
+            fbUID=cred.user.uid;
+            await cred.user.updateProfile({displayName:name});
+            await saveToCloud();
+        }catch(e){
+            const msg=e.code==='auth/email-already-in-use'?'This email is already registered. Try signing in.':
+                      e.code==='auth/weak-password'?'Password must be at least 6 characters.':
+                      'Registration failed: '+e.message;
+            showObError('ob-error',msg);
+            document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
+            document.getElementById('ob-1').classList.add('active');
+            return;
+        }
+    }
+    launchApp();
+}
+
+// Google Sign-In
+async function googleSignIn(){
+    try{
+        const result=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        const user=result.user;
+        fbUID=user.uid;
+        const exists=await loadFromCloud();
+        if(!exists){
+            currentUser=user.displayName||'Chef';
+            targets={p:150,cal:2400,cb:260,f:75};
+            await saveToCloud();
+        }
+    }catch(e){
+        if(e.code!=='auth/popup-closed-by-user'){
+            showObError('ob-error','Google sign-in failed. Try again.');
+        }
+    }
+}
+
+function launchApp(){
+    document.getElementById('onboarding').style.display='none';
+    document.getElementById('app-content').style.display='block';
+    document.getElementById('main-footer').style.display='block';
+    document.getElementById('user-greeting').innerText=`Hello, ${currentUser}`;
+    document.getElementById('display-goal').innerText=targets.p;
+    document.getElementById('set-protein').value=targets.p;document.getElementById('set-cal').value=targets.cal;
+    document.getElementById('set-carb').value=targets.cb;document.getElementById('set-fat').value=targets.f;
+    document.getElementById('set-name').value=currentUser;
+    document.getElementById('sel-count').textContent=selectedItems.size;
+    renderTracker();renderPantry();
+}
+
+// ===========================================
+// SETTINGS
+// ===========================================
+function saveSettings(){
+    targets.p=parseInt(document.getElementById('set-protein').value)||150;targets.cal=parseInt(document.getElementById('set-cal').value)||2200;targets.cb=parseInt(document.getElementById('set-carb').value)||250;targets.f=parseInt(document.getElementById('set-fat').value)||70;
+    const newName=document.getElementById('set-name').value.trim();
+    if(newName){currentUser=newName;document.getElementById('user-greeting').innerText=`Hello, ${currentUser}`;}
+    document.getElementById('display-goal').innerText=targets.p;saveToCloud();renderTracker();switchTab('tracker');
+}
+function switchTab(tab){
+    document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['tracker','pantry','settings'][i]===tab));
+    document.getElementById('tab-tracker').classList.toggle('visible',tab==='tracker');
+    document.getElementById('tab-pantry').classList.toggle('visible',tab==='pantry');
+    document.getElementById('tab-settings').classList.toggle('visible',tab==='settings');
+    if(tab==='tracker')renderTracker();
+    if(tab==='settings')populateSettings();
+}
+function populateSettings(){
+    document.getElementById('set-name').value=currentUser||'';
+    let totalMeals=0;Object.values(dailyLog).forEach(d=>{if(d.meals)totalMeals+=d.meals.length;});
+    document.getElementById('stat-meals').textContent=totalMeals;
+    document.getElementById('stat-cooked').textContent=Object.keys(cookedHistory).length;
+}
+function signOut(){if(confirm('Sign out? Your data is saved to the cloud.')){auth.signOut().then(()=>{fbUID=null;currentUser=null;selectedItems.clear();cookedHistory={};dailyLog={};document.getElementById('app-content').style.display='none';document.getElementById('main-footer').style.display='none';document.getElementById('onboarding').style.display='flex';document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));document.getElementById('ob-login').classList.add('active');});}}
+function clearTodayLog(){if(confirm('Clear all meals logged today?')){const k=todayKey();delete dailyLog[k];saveToCloud();renderTracker();}}
+function clearUserLibrary(){if(confirm('Remove all items from Your Items library?')){pantryData["Your Items"]=[];saveToCloud();renderPantry();}}
+
+// TDEE Calculator (Mifflin-St Jeor)
+let calcResults=null;
+function runCalc(){
+    const gender=document.getElementById('calc-gender').value;
+    const age=parseInt(document.getElementById('calc-age').value);
+    const ft=parseInt(document.getElementById('calc-ft').value)||0;
+    const inches=parseInt(document.getElementById('calc-in').value)||0;
+    const lbs=parseFloat(document.getElementById('calc-lbs').value);
+    const activity=parseFloat(document.getElementById('calc-activity').value);
+    const goal=document.getElementById('calc-goal').value;
+    if(!age||!lbs||(ft===0&&inches===0))return alert('Please fill in all fields.');
+    const kg=lbs*0.4536;
+    const cm=(ft*12+inches)*2.54;
+    let bmr=gender==='male'?(10*kg+6.25*cm-5*age+5):(10*kg+6.25*cm-5*age-161);
+    let tdee=Math.round(bmr*activity);
+    let cal,pro,fat,carb;
+    if(goal==='cut'){cal=tdee-500;pro=Math.round(lbs*1.0);fat=Math.round(cal*0.25/9);} 
+    else if(goal==='build'){cal=tdee+300;pro=Math.round(lbs*0.9);fat=Math.round(cal*0.28/9);}
+    else{cal=tdee;pro=Math.round(lbs*0.8);fat=Math.round(cal*0.27/9);}
+    carb=Math.round((cal-pro*4-fat*9)/4);
+    calcResults={p:pro,cal:cal,cb:carb,f:fat};
+    document.getElementById('calc-nums').innerHTML=`<div><div style="font-size:1.2rem;font-weight:800;color:var(--primary);">${pro}g</div><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;">PROTEIN</div></div><div><div style="font-size:1.2rem;font-weight:800;color:var(--accent);">${cal}</div><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;">CALORIES</div></div><div><div style="font-size:1.2rem;font-weight:800;color:var(--gold);">${carb}g</div><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;">CARBS</div></div><div><div style="font-size:1.2rem;font-weight:800;color:var(--warn);">${fat}g</div><div style="font-size:0.65rem;color:var(--text-muted);font-weight:700;">FAT</div></div>`;
+    document.getElementById('calc-result').style.display='block';
+    document.getElementById('calc-run-btn').style.display='none';
+    document.getElementById('calc-apply-btn').style.display='block';
+}
+function applyCalcAndNext(){
+    if(!calcResults)return;
+    document.getElementById('ob-pro').value=calcResults.p;document.getElementById('ob-cal').value=calcResults.cal;
+    document.getElementById('ob-carb').value=calcResults.cb;document.getElementById('ob-fat').value=calcResults.f;
+    obNext(3);
+}
+
+// ===========================================
+// TRACKER (same as build 35)
+// ===========================================
+function renderTracker(){renderRings();renderSmartTip();renderMealLog();renderQuickChips();renderWeekView();}
+function renderRings(){const t=todayTotals(),data=[{k:'pro',l:'Protein',v:t.p,tg:targets.p,u:'g',c:'var(--primary)'},{k:'cal',l:'Calories',v:t.cal,tg:targets.cal,u:'',c:'var(--accent)'},{k:'carb',l:'Carbs',v:t.cb,tg:targets.cb,u:'g',c:'var(--gold)'},{k:'fat',l:'Fat',v:t.f,tg:targets.f,u:'g',c:'var(--warn)'}],r=32,circ=2*Math.PI*r;document.getElementById('rings-row').innerHTML=data.map(d=>{const p=Math.min(d.v/d.tg,1),o=circ*(1-p);return`<div class="ring-card"><svg class="ring-svg" viewBox="0 0 76 76"><circle class="ring-bg" cx="38" cy="38" r="${r}"/><circle class="ring-fill ${d.k}" cx="38" cy="38" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${o}"/></svg><div class="ring-center"><span class="ring-val" style="color:${d.c}">${d.v}${d.u}</span></div><div class="ring-label">${d.l}</div><div class="ring-target">of ${d.tg}${d.u}</div></div>`;}).join('');}
+function renderSmartTip(){const t=todayTotals(),tip=document.getElementById('smart-tip'),pL=targets.p-t.p,cL=targets.cal-t.cal;if(todayMeals().length===0)tip.innerHTML=`<strong>Ready to start the day!</strong> Head to the <strong>Pantry</strong> tab, select what you have, and build your first meal.`;else if(pL<=0)tip.innerHTML=`<strong>Protein goal crushed!</strong> ${t.p}g of ${targets.p}g. Focus on rounding out calories and carbs.`;else if(pL<=30)tip.innerHTML=`<strong>Almost there!</strong> Just <strong>${pL}g more protein</strong>. A Greek Yogurt or Cottage Cheese snack closes the gap.`;else tip.innerHTML=`<strong>Keep building.</strong> ${todayMeals().length} meal${todayMeals().length>1?'s':''} logged. Still need <strong>${pL}g protein</strong> and <strong>${Math.max(0,cL)} cal</strong>.`;}
+function renderMealLog(){const meals=todayMeals(),t=todayTotals();document.getElementById('meal-log').innerHTML=`<div class="meal-log-header"><span>Today's Meals (${meals.length})</span><span style="font-size:0.72rem;font-weight:700;color:var(--primary);">${t.p}g P total</span></div>${meals.length===0?'<div class="empty-log">No meals logged yet. Cook from the Pantry or quick-add below.</div>':meals.map((m,i)=>`<div class="meal-entry"><div style="flex:1"><div class="meal-entry-name">${m.name}</div><div class="meal-entry-time">${m.time} · ${m.s>1?m.s+' servings':'1 serving'}</div></div><div class="meal-entry-macros"><span class="pro">${m.p}g P</span><span>${m.cal} cal</span><span>${m.cb}g C</span><span>${m.f}g F</span></div><button class="meal-entry-del" onclick="removeMeal(${i})">×</button></div>`).join('')}`;}
+function removeMeal(i){const k=todayKey();if(!dailyLog[k])return;dailyLog[k].meals.splice(i,1);saveDailyLog();renderTracker();}
+function addMealToLog(name,s,macro){const k=todayKey();if(!dailyLog[k])dailyLog[k]={meals:[]};const now=new Date();dailyLog[k].meals.push({name,s,p:Math.round(macro.p*s),cal:Math.round(macro.cal*s),cb:Math.round(macro.cb*s),f:Math.round(macro.f*s),time:now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')});saveDailyLog();renderTracker();}
+const quickSnacks=[{name:"Greek Yogurt (150g)",p:15,cal:150,cb:9,f:6},{name:"Cottage Cheese (150g)",p:17,cal:150,cb:5,f:6},{name:"Protein Shake",p:25,cal:140,cb:4,f:2},{name:"2 Hard-Boiled Eggs",p:13,cal:155,cb:1,f:11},{name:"PB Toast",p:10,cal:260,cb:28,f:14},{name:"Banana",p:1,cal:105,cb:27,f:0},{name:"Oats + Milk",p:8,cal:280,cb:42,f:8},{name:"Almonds (handful)",p:6,cal:165,cb:6,f:14}];
+function renderQuickChips(){document.getElementById('quick-chips').innerHTML=quickSnacks.map((s,i)=>`<div class="quick-chip" onclick="quickAdd(${i})">${s.name} · ${s.p}g P</div>`).join('');}
+function quickAdd(i){addMealToLog(quickSnacks[i].name,1,quickSnacks[i]);}
+function renderWeekView(){const bars=document.getElementById('week-bars'),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],today=new Date();let h='';for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,ml=(dailyLog[k]||{meals:[]}).meals,tp=ml.reduce((a,m)=>a+m.p,0),pct=Math.min(tp/targets.p,1),ht=Math.max(4,pct*65);h+=`<div class="week-day"><div class="week-bar ${pct>=1?'hit':pct>=0.5?'partial':''} ${i===0?'today':''}" style="height:${ht}px;"></div><div class="week-label">${days[d.getDay()]}</div></div>`;}bars.innerHTML=h;}
+
+// ===========================================
+// PANTRY DATABASE (Core: 7 categories × 15)
+// ===========================================
+const pantryData={
+"Protein Counter":[{n:"Chicken Breast",p:31},{n:"Ground Turkey",p:27},{n:"Lean Ground Beef",p:26},{n:"Whole Eggs",p:13},{n:"Egg Whites",p:11},{n:"Salmon",p:20},{n:"Shrimp",p:24},{n:"Tofu",p:8},{n:"Seitan",p:75},{n:"Canned Tuna",p:26},{n:"Top Sirloin",p:27},{n:"Bison",p:26},{n:"Venison",p:30},{n:"Pork Chops",p:25},{n:"Bacon",p:14}],
+"Produce Patch":[{n:"Garlic",p:6},{n:"Onion",p:1},{n:"Spinach",p:3},{n:"Broccoli",p:3},{n:"Carrots",p:1},{n:"Russet Potatoes",p:2},{n:"Bell Peppers",p:1},{n:"Tomato Paste",p:4},{n:"Zucchini",p:1},{n:"Mushrooms",p:3},{n:"Asparagus",p:2},{n:"Sweet Potato",p:2},{n:"Kale",p:4},{n:"Avocados",p:2},{n:"Banana",p:1}],
+"Dairy":[{n:"Greek Yogurt",p:10},{n:"Cottage Cheese",p:11},{n:"Parmesan Cheese",p:38},{n:"Cheddar",p:25},{n:"Swiss Cheese",p:27},{n:"Mozzarella",p:22},{n:"Milk",p:3.4},{n:"Butter",p:0.8},{n:"Heavy Cream",p:2},{n:"Feta",p:14},{n:"Ricotta",p:11},{n:"Whey Protein",p:80},{n:"Cream Cheese",p:6},{n:"Kefir",p:3.5},{n:"Skyr",p:11}],
+"Grains & Carbs":[{n:"Basmati Rice",p:3},{n:"Spaghetti",p:13},{n:"Penne",p:13},{n:"Oats",p:13},{n:"Quinoa",p:4.4},{n:"Black Beans",p:9},{n:"Chickpeas",p:9},{n:"Lentils",p:9},{n:"Sourdough",p:12},{n:"Whole Wheat Bread",p:13},{n:"Flour Tortilla",p:7},{n:"Pita Bread",p:9},{n:"Bagels",p:10},{n:"Mac & Cheese",p:12},{n:"Peanut Butter",p:25}],
+"Baking":[{n:"White Sugar",p:0},{n:"Honey",p:0.3},{n:"Maple Syrup",p:0},{n:"Cocoa Powder",p:20},{n:"All-Purpose Flour",p:10},{n:"Baking Soda",p:0},{n:"Vanilla Extract",p:0},{n:"Chocolate Chips",p:4},{n:"Coconut Oil",p:0},{n:"Dry Yeast",p:40},{n:"Gelatin",p:85},{n:"Almond Flour",p:21},{n:"Jam",p:0.5},{n:"Nutella",p:6},{n:"Marshmallows",p:2}],
+"Fats & Spices":[{n:"Olive Oil",p:0},{n:"Veg Oil",p:0},{n:"Salt",p:0},{n:"Black Pepper",p:10},{n:"Garlic Powder",p:16},{n:"Cinnamon",p:4},{n:"Cumin",p:18},{n:"Oregano",p:9},{n:"Curry Powder",p:13},{n:"Chili Powder",p:13},{n:"ACV",p:0},{n:"Paprika",p:14},{n:"Turmeric",p:8},{n:"Red Pepper Flakes",p:12},{n:"Bay Leaves",p:8}],
+"Condiments":[{n:"Teriyaki Sauce",p:6},{n:"Ketchup",p:1},{n:"Mayonnaise",p:1},{n:"Mustard",p:3},{n:"Soy Sauce",p:8},{n:"Hot Sauce",p:0},{n:"BBQ Sauce",p:1},{n:"Ranch",p:1},{n:"Marinara",p:2},{n:"Salsa",p:1},{n:"Pesto",p:5},{n:"Pickles",p:1},{n:"Hummus",p:8},{n:"Tahini",p:17},{n:"Bagel Seasoning",p:12}],
+"Your Items":[]
+};
+// User library loaded from Firestore via auth state listener
+
+// ===========================================
+// EXTENDED DATABASE (searchable, 150+ items)
+// sub = which core item(s) this can replace in recipes
+// ===========================================
+const extDB=[
+// Proteins
+{n:"Chicken Thighs",p:26,sub:["Chicken Breast"]},{n:"Chicken Wings",p:18,sub:["Chicken Breast"]},{n:"Ground Chicken",p:17,sub:["Ground Turkey"]},{n:"Ground Pork",p:21,sub:["Ground Turkey","Lean Ground Beef"]},{n:"Turkey Breast",p:29,sub:["Chicken Breast"]},{n:"Deli Turkey",p:18,sub:["Canned Tuna"]},{n:"Ham",p:21,sub:["Bacon"]},{n:"Pepperoni",p:22,sub:["Bacon"]},{n:"Salami",p:22,sub:["Bacon"]},{n:"Lamb",p:25,sub:["Lean Ground Beef","Top Sirloin"]},{n:"Duck",p:19,sub:["Chicken Breast"]},{n:"Cod",p:18,sub:["Salmon"]},{n:"Tilapia",p:26,sub:["Salmon"]},{n:"Mahi Mahi",p:24,sub:["Salmon"]},{n:"Sardines",p:25,sub:["Canned Tuna"]},{n:"Anchovies",p:29,sub:["Canned Tuna"]},{n:"Crab",p:19,sub:["Shrimp"]},{n:"Scallops",p:12,sub:["Shrimp"]},{n:"Lobster",p:20,sub:["Shrimp"]},{n:"Tempeh",p:19,sub:["Tofu"]},{n:"Edamame",p:11,sub:["Tofu"]},{n:"Turkey Sausage",p:16,sub:["Ground Turkey"]},{n:"Chicken Sausage",p:14,sub:["Ground Turkey"]},{n:"Beef Jerky",p:33,sub:[]},{n:"Elk",p:30,sub:["Venison","Bison"]},
+// Produce
+{n:"Lettuce",p:1,sub:["Spinach"]},{n:"Cucumber",p:0.7,sub:[]},{n:"Celery",p:0.7,sub:[]},{n:"Corn",p:3,sub:[]},{n:"Green Beans",p:2,sub:["Broccoli","Asparagus"]},{n:"Peas",p:5,sub:[]},{n:"Cauliflower",p:2,sub:["Broccoli"]},{n:"Cabbage",p:1,sub:["Kale","Spinach"]},{n:"Brussels Sprouts",p:3,sub:["Broccoli"]},{n:"Eggplant",p:1,sub:["Zucchini"]},{n:"Jalapeño",p:1,sub:["Bell Peppers"]},{n:"Lemon",p:1,sub:[]},{n:"Lime",p:0.7,sub:[]},{n:"Ginger",p:2,sub:["Garlic"]},{n:"Cilantro",p:2,sub:[]},{n:"Basil",p:3,sub:["Oregano"]},{n:"Parsley",p:3,sub:[]},{n:"Rosemary",p:3,sub:["Oregano"]},{n:"Thyme",p:6,sub:["Oregano"]},{n:"Green Onion",p:2,sub:["Onion"]},{n:"Shallot",p:3,sub:["Onion"]},{n:"Radish",p:1,sub:[]},{n:"Beets",p:2,sub:[]},{n:"Leek",p:2,sub:["Onion"]},{n:"Butternut Squash",p:1,sub:["Sweet Potato"]},{n:"Artichoke",p:3,sub:[]},{n:"Tomato",p:1,sub:["Tomato Paste"]},{n:"Cherry Tomatoes",p:1,sub:["Tomato Paste"]},{n:"Snap Peas",p:3,sub:["Green Beans"]},{n:"Baby Spinach",p:3,sub:["Spinach"]},
+// Dairy & Alt
+{n:"Gouda",p:25,sub:["Cheddar"]},{n:"Provolone",p:25,sub:["Cheddar","Swiss Cheese"]},{n:"Brie",p:21,sub:["Cream Cheese"]},{n:"Goat Cheese",p:22,sub:["Feta"]},{n:"Blue Cheese",p:21,sub:["Feta"]},{n:"Sour Cream",p:2,sub:["Greek Yogurt"]},{n:"Half & Half",p:3,sub:["Heavy Cream"]},{n:"Coconut Milk",p:2,sub:["Heavy Cream"]},{n:"Almond Milk",p:0.4,sub:["Milk"]},{n:"Oat Milk",p:1,sub:["Milk"]},{n:"Condensed Milk",p:8,sub:[]},{n:"String Cheese",p:25,sub:["Mozzarella"]},{n:"Colby Jack",p:24,sub:["Cheddar"]},{n:"Pepper Jack",p:24,sub:["Cheddar"]},{n:"Casein Protein",p:80,sub:["Whey Protein"]},
+// Grains & Carbs
+{n:"Brown Rice",p:3,sub:["Basmati Rice"]},{n:"Jasmine Rice",p:3,sub:["Basmati Rice"]},{n:"Wild Rice",p:4,sub:["Basmati Rice"]},{n:"Couscous",p:4,sub:["Quinoa"]},{n:"Orzo",p:12,sub:["Penne"]},{n:"Fettuccine",p:13,sub:["Spaghetti"]},{n:"Linguine",p:13,sub:["Spaghetti"]},{n:"Ramen Noodles",p:10,sub:["Spaghetti"]},{n:"Rice Noodles",p:4,sub:["Spaghetti"]},{n:"Corn Tortilla",p:5,sub:["Flour Tortilla"]},{n:"English Muffin",p:8,sub:["Bagels","Sourdough"]},{n:"Naan",p:9,sub:["Pita Bread"]},{n:"Granola",p:8,sub:["Oats"]},{n:"Breadcrumbs",p:13,sub:[]},{n:"Panko",p:8,sub:[]},{n:"Polenta",p:2,sub:[]},{n:"Kidney Beans",p:9,sub:["Black Beans"]},{n:"White Beans",p:9,sub:["Chickpeas","Black Beans"]},{n:"Navy Beans",p:8,sub:["Black Beans"]},{n:"Almond Butter",p:21,sub:["Peanut Butter"]},{n:"Cashew Butter",p:18,sub:["Peanut Butter"]},{n:"Crackers",p:9,sub:[]},{n:"Croissant",p:8,sub:[]},{n:"Waffles (frozen)",p:6,sub:[]},{n:"Pasta Shells",p:13,sub:["Penne"]},
+// Baking & Pantry
+{n:"Brown Sugar",p:0,sub:["White Sugar"]},{n:"Powdered Sugar",p:0,sub:["White Sugar"]},{n:"Corn Starch",p:0,sub:[]},{n:"Baking Powder",p:0,sub:["Baking Soda"]},{n:"Bread Flour",p:13,sub:["All-Purpose Flour"]},{n:"Coconut Flakes",p:3,sub:[]},{n:"Dried Cranberries",p:0.1,sub:[]},{n:"Raisins",p:3,sub:[]},{n:"Walnuts",p:15,sub:[]},{n:"Almonds",p:21,sub:[]},{n:"Cashews",p:18,sub:[]},{n:"Pecans",p:9,sub:[]},{n:"Pumpkin Seeds",p:30,sub:[]},{n:"Sunflower Seeds",p:21,sub:[]},{n:"Chia Seeds",p:17,sub:[]},{n:"Flax Seeds",p:18,sub:[]},{n:"Pine Nuts",p:14,sub:[]},{n:"Coconut Flour",p:19,sub:["Almond Flour"]},{n:"Agave",p:0,sub:["Honey"]},{n:"Stevia",p:0,sub:["White Sugar"]},
+// Condiments & Sauces
+{n:"Worcestershire",p:0,sub:["Soy Sauce"]},{n:"Fish Sauce",p:9,sub:["Soy Sauce"]},{n:"Oyster Sauce",p:1,sub:["Teriyaki Sauce"]},{n:"Hoisin Sauce",p:3,sub:["Teriyaki Sauce"]},{n:"Sriracha",p:1,sub:["Hot Sauce"]},{n:"Miso Paste",p:12,sub:[]},{n:"Dijon Mustard",p:4,sub:["Mustard"]},{n:"Balsamic Vinegar",p:0.5,sub:["ACV"]},{n:"Red Wine Vinegar",p:0,sub:["ACV"]},{n:"Rice Vinegar",p:0,sub:["ACV"]},{n:"Coconut Aminos",p:0,sub:["Soy Sauce"]},{n:"Chili Garlic Sauce",p:1,sub:["Hot Sauce"]},{n:"Buffalo Sauce",p:0,sub:["Hot Sauce"]},{n:"Tzatziki",p:3,sub:["Greek Yogurt"]},{n:"Guacamole",p:2,sub:["Avocados"]},{n:"Alfredo Sauce",p:4,sub:[]},{n:"Chimichurri",p:1,sub:["Pesto"]},
+// Spices (extended)
+{n:"Italian Seasoning",p:11,sub:["Oregano"]},{n:"Cajun Seasoning",p:10,sub:["Chili Powder","Paprika"]},{n:"Garam Masala",p:10,sub:["Curry Powder"]},{n:"Five Spice",p:8,sub:["Cinnamon"]},{n:"Smoked Paprika",p:14,sub:["Paprika"]},{n:"Cayenne",p:12,sub:["Red Pepper Flakes"]},{n:"Nutmeg",p:6,sub:["Cinnamon"]},{n:"Ground Ginger",p:9,sub:["Garlic Powder"]},{n:"Onion Powder",p:10,sub:["Garlic Powder"]},{n:"Dried Dill",p:16,sub:["Oregano"]},{n:"Sage",p:10,sub:["Oregano"]},{n:"Taco Seasoning",p:8,sub:["Chili Powder","Cumin"]},{n:"Ranch Seasoning",p:4,sub:[]},{n:"Lemon Pepper",p:8,sub:["Black Pepper"]}
+];
+
+// Build a flat lookup of ALL items (core + extended) for search
+const allCoreItems=[];
+for(const [dept,items] of Object.entries(pantryData)){if(dept==="Your Items")continue;items.forEach(i=>allCoreItems.push({...i,dept,isCore:true}));}
+const allExtItems=extDB.map(i=>({...i,dept:'Extended',isCore:false}));
+
+// Build substitution map: if user selected "Chicken Thighs", it can count as "Chicken Breast" in recipe matching
+function getEffectiveItems(){
+    const eff=new Set(selectedItems);
+    selectedItems.forEach(name=>{
+        const ext=extDB.find(e=>e.n===name);
+        if(ext&&ext.sub) ext.sub.forEach(s=>eff.add(s));
+    });
+    return eff;
+}
+
+// ===========================================
+// USER LIBRARY MANAGEMENT
+// ===========================================
+function addToUserLib(item){
+    const lib=pantryData["Your Items"];
+    if(!lib.find(x=>x.n===item.n)){
+        lib.push({n:item.n,p:item.p});
+        debouncedSave();
+    }
+}
+</script>
+<script>
+// ===========================================
+// RECIPE DATABASE (same 50 recipes from Build 35)
+// Using template strings for common sub-steps
+// ===========================================
+const RICE="Rinse 1 cup basmati rice under cold water until clear (~30 seconds). Combine with 1.5 cups water and a pinch of salt. Bring to a boil, reduce to lowest heat, cover tightly, cook 12 minutes. Remove from heat, lid on, steam 5 more minutes. Fluff with a fork.";
+const QUIN="Rinse quinoa in a strainer under cold water 30 seconds (removes bitter saponin coating). Combine with 200ml water and salt. Boil, reduce to low, cover, 15 minutes. Lid on off heat 5 minutes. Fluff.";
+const R=[
+{id:1,name:"Teriyaki Chicken Stir-Fry",desc:"Sweet-savory glaze over seared chicken and crisp vegetables.",cuisine:"Asian",meal:"Dinner",time:15,diff:1,macro:{p:38,cal:420,cb:35,f:12},core:["Chicken Breast","Teriyaki Sauce","Olive Oil","Salt"],opt:["Broccoli","Bell Peppers","Carrots","Basmati Rice","Garlic","Soy Sauce","Black Pepper","Red Pepper Flakes"],amt:["250g Chicken Breast","45ml Teriyaki Sauce","15ml Olive Oil","100g Broccoli","1 Bell Pepper","1 cup Basmati Rice"],steps:["Slice chicken against the grain into finger-width strips. Pat completely dry with paper towels.","If serving with rice: "+RICE,"Largest pan or wok, highest heat, 2 minutes. Add oil — it should shimmer immediately.","Lay chicken flat in a single layer. Don't move for 2 minutes — you want golden sear marks. Flip.","Push chicken to edges. Add broccoli and pepper strips to center. Stir-fry 2-3 min, tossing every 30 sec.","Pour teriyaki over everything. Toss 60 seconds until sauce reduces to a glossy coating. Serve over rice."],tip:"The #1 stir-fry mistake is a cold, crowded pan. If food steams instead of sizzles, cook in batches."},
+{id:2,name:"Pesto Chicken Pasta",desc:"Bright basil pesto with seared chicken and al dente penne.",cuisine:"Italian",meal:"Dinner",time:20,diff:1,macro:{p:45,cal:520,cb:42,f:18},core:["Chicken Breast","Penne","Pesto","Olive Oil","Salt"],opt:["Parmesan Cheese","Garlic","Spinach","Black Pepper","Red Pepper Flakes"],amt:["200g Chicken Breast","150g Penne","40g Pesto","15ml Olive Oil","20g Parmesan","2 handfuls Spinach"],steps:["Boil water with enough salt that it tastes like mild seawater. Cook penne 1 min less than package says. Reserve a mug of pasta water before draining.","Pound chicken to even 1.5cm thickness between plastic wrap. Season, sear in olive oil 4-5 min per side. Rest 5 min, slice.","Same skillet: wilt spinach 30 seconds. Add drained pasta, pesto, and 60ml pasta water. Toss vigorously — starchy water turns pesto into a creamy sauce.","Top with sliced chicken and parmesan."],tip:"Pasta water is your secret sauce — the starch emulsifies pesto into a creamy coating."},
+{id:3,name:"Chicken Fajita Bowl",desc:"Smoky charred chicken with peppers and onions.",cuisine:"Mexican",meal:"Dinner",time:20,diff:1,macro:{p:40,cal:460,cb:38,f:14},core:["Chicken Breast","Bell Peppers","Onion","Olive Oil","Chili Powder","Cumin","Salt"],opt:["Basmati Rice","Salsa","Avocados","Garlic","Hot Sauce","Cheddar","Flour Tortilla"],amt:["250g Chicken Breast","2 Bell Peppers","1 Onion","15ml Olive Oil","1 tsp Chili Powder","1 tsp Cumin"],steps:["If serving with rice: "+RICE,"Mix chili powder, cumin, salt, splash of oil into a paste. Coat sliced chicken strips.","Screaming hot pan. Sear chicken 3-4 min per side until charred. Remove.","Same pan — peppers and onions in a single layer. Let sit 2 min for char marks. Toss once, sit 2 more min.","Pile over rice or into warm tortillas with salsa, avocado, cheese."],tip:"The char IS the flavor. Let peppers sit undisturbed on the hot surface."},
+{id:4,name:"Greek Chicken & Quinoa Bowl",desc:"Herb chicken over fluffy quinoa with feta.",cuisine:"Mediterranean",meal:"Lunch",time:25,diff:1,macro:{p:42,cal:440,cb:30,f:16},core:["Chicken Breast","Quinoa","Olive Oil","Oregano","Salt"],opt:["Feta","Spinach","Garlic","ACV","Hummus","Onion"],amt:["250g Chicken Breast","100g Quinoa","15ml Olive Oil","1 tsp Oregano","30g Feta","Spinach"],steps:[QUIN,"Pound chicken to even 1.5cm thickness. Season with oregano, salt, pepper, olive oil.","Sear 5 min per side. Rest 5 min, slice.","Bowl: quinoa, spinach, chicken, crumbled feta, olive oil and vinegar drizzle."],tip:"Pounding chicken to even thickness is the single most impactful technique for juicy results."},
+{id:5,name:"Butter Chicken-Style Curry",desc:"Rich creamy tomato-spiced sauce.",cuisine:"Indian",meal:"Dinner",time:30,diff:2,macro:{p:36,cal:480,cb:32,f:20},core:["Chicken Breast","Tomato Paste","Butter","Curry Powder","Salt","Garlic"],opt:["Onion","Heavy Cream","Basmati Rice","Turmeric","Chili Powder","Spinach"],amt:["300g Chicken Breast (cubed)","45g Tomato Paste","20g Butter","2 tsp Curry Powder","3 cloves Garlic","60ml Heavy Cream","1 cup Rice"],steps:["If serving with rice: "+RICE,"Cube chicken 2cm. Season with curry powder, turmeric, salt.","Melt butter, sear chicken 3 min per side. Remove. Cook diced onion 4 min, add garlic 1 min.","Add tomato paste — stir 2 full minutes to bloom flavor. Add 150ml water, scrape brown bits. Return chicken.","Simmer covered 12 min. Off heat, stir in cream. Serve over rice."],tip:"Always cook tomato paste 2 min before adding liquid. Raw paste = tinny. Cooked paste = deep and sweet."},
+{id:6,name:"BBQ Chicken Sweet Potato",desc:"Shredded BBQ chicken over split sweet potato.",cuisine:"American",meal:"Dinner",time:35,diff:1,macro:{p:38,cal:450,cb:40,f:12},core:["Chicken Breast","Sweet Potato","BBQ Sauce","Salt"],opt:["Cheddar","Onion","Spinach","Olive Oil"],amt:["250g Chicken Breast","1 Sweet Potato","45ml BBQ Sauce","30g Cheddar"],steps:["Poke sweet potato 8-10 times with fork. Microwave 8-10 min, flipping halfway, until knife slides through easily.","Season chicken, sear 5 min per side. Rest 5 min, shred with two forks pulling in opposite directions.","Toss shredded chicken with BBQ sauce. Split potato, fluff inside, pile on chicken and cheese."],tip:"Rest chicken 5 min before shredding — fibers relax and pull apart cleanly."},
+{id:7,name:"Turkey Taco Skillet",desc:"One-pan taco meat. Bowls, wraps, or straight from the pan.",cuisine:"Mexican",meal:"Dinner",time:15,diff:1,macro:{p:35,cal:380,cb:25,f:14},core:["Ground Turkey","Chili Powder","Cumin","Salt","Olive Oil"],opt:["Onion","Garlic","Tomato Paste","Basmati Rice","Flour Tortilla","Cheddar","Salsa","Hot Sauce","Avocados","Black Beans"],amt:["300g Ground Turkey","1 tsp Chili Powder","1 tsp Cumin","1 Onion","15ml Olive Oil"],steps:["Dice onion small. Cook in oil 3 min. Add turkey, break into tiny crumbles — smaller = more flavor surface.","Cook 5-6 min until no pink. Add spices and tomato paste, stir 2 min to bloom.","Splash 60ml water, scrape pan, simmer 3-4 min until thick. Serve your way."],tip:"Smallest crumbles = most surface area = most browning = most flavor in every bite."},
+{id:8,name:"Turkey Bolognese",desc:"Rich meat sauce that rivals the traditional.",cuisine:"Italian",meal:"Dinner",time:30,diff:2,macro:{p:40,cal:490,cb:45,f:14},core:["Ground Turkey","Marinara","Spaghetti","Olive Oil","Salt","Garlic"],opt:["Onion","Carrots","Mushrooms","Parmesan Cheese","Oregano","Tomato Paste","Bay Leaves"],amt:["300g Ground Turkey","200ml Marinara","150g Spaghetti","1 Carrot","30g Parmesan"],steps:["Finely dice onion, carrot, mushrooms (pea-sized). Brown turkey, remove. Cook vegetables 5 min, add garlic and tomato paste 2 min.","Return turkey, add marinara and bay leaf. Simmer 15-20 min.","Boil spaghetti 1 min less than package time. Reserve pasta water. Add pasta to sauce, toss with splashes of water until it clings. Top with parmesan."],tip:"The vegetables should dissolve into the sauce until invisible."},
+{id:9,name:"Asian Turkey Lettuce Cups",desc:"Light, crunchy, packed with umami.",cuisine:"Asian",meal:"Lunch",time:12,diff:1,macro:{p:32,cal:320,cb:15,f:14},core:["Ground Turkey","Soy Sauce","Garlic","Olive Oil","Salt"],opt:["Onion","Carrots","Mushrooms","Teriyaki Sauce","Hot Sauce"],amt:["300g Ground Turkey","30ml Soy Sauce","3 cloves Garlic","1 Carrot","100g Mushrooms"],steps:["Dice vegetables pea-sized. Hot pan — add turkey flat, don't stir 3 min for crispy crust. Break apart.","Add garlic and vegetables 3 min. Pour soy sauce around pan edges (hits hot metal, caramelizes).","Spoon into large lettuce cups — iceberg or butter lettuce."],tip:"No lettuce? Works over rice, in pita, or in a warm tortilla."},
+{id:10,name:"Beef & Broccoli",desc:"Takeout-quality seared beef with glossy soy glaze.",cuisine:"Asian",meal:"Dinner",time:15,diff:1,macro:{p:36,cal:400,cb:30,f:16},core:["Lean Ground Beef","Broccoli","Soy Sauce","Olive Oil","Salt","Garlic"],opt:["Basmati Rice","Teriyaki Sauce","Onion","Red Pepper Flakes","Carrots"],amt:["250g Ground Beef","200g Broccoli","30ml Soy Sauce","15ml Oil","1 cup Rice"],steps:["If serving with rice: "+RICE,"Hot wok. Add beef flat — don't touch 3 min for seared crust. Break into chunks (not too small).","Push aside, add broccoli and garlic. Stir-fry 2-3 min — bright green, slightly charred, still snappy.","Soy sauce over everything, toss 30 seconds. Serve over rice."],tip:"Keep some beef chunks intact — irregular pieces catch more sauce than tiny crumbles."},
+{id:11,name:"Spiced Beef Chili",desc:"Thick, hearty, protein-loaded.",cuisine:"American",meal:"Dinner",time:30,diff:1,macro:{p:42,cal:440,cb:28,f:16},core:["Lean Ground Beef","Tomato Paste","Chili Powder","Cumin","Salt","Olive Oil"],opt:["Onion","Garlic","Bell Peppers","Black Beans","Cheddar","Hot Sauce","Paprika"],amt:["350g Ground Beef","45g Tomato Paste","1 tbsp Chili Powder","1 tsp Cumin","1 Onion","1 can Black Beans"],steps:["Brown beef over high heat 3-4 min. Add diced onion and peppers 4 min.","Add garlic, all spices, tomato paste — stir 2 min to bloom. Add 250ml water and beans.","Simmer uncovered 20 min until thick enough to mound on a spoon. Top with cheese and hot sauce."],tip:"If it looks like soup, keep simmering uncovered — the longer it reduces, the more concentrated the flavor."},
+{id:12,name:"Smash Burger Skillet",desc:"Diner-style patties with lacy crispy edges.",cuisine:"American",meal:"Dinner",time:12,diff:1,macro:{p:38,cal:440,cb:28,f:20},core:["Lean Ground Beef","Salt","Black Pepper"],opt:["Cheddar","Onion","Pickles","Ketchup","Mustard","Whole Wheat Bread","Bagels"],amt:["250g Ground Beef","Salt & Pepper","2 slices Cheddar","Pickles, Ketchup, Mustard"],steps:["Form 2-3 golf-ball-sized balls. Don't season yet. Cast iron, highest heat, 3 min.","Place ball, SMASH flat immediately with spatula (first 10 seconds only!). Season top. Cook 2.5 min.","Flip, add cheese, cook 1 min. Stack on bun."],tip:"Smash in the first 10 seconds — after that proteins set and pressing squeezes out juice."},
+{id:13,name:"Shepherd's Pie Skillet",desc:"Beefy filling topped with creamy mash.",cuisine:"American",meal:"Dinner",time:35,diff:2,macro:{p:38,cal:480,cb:38,f:18},core:["Lean Ground Beef","Russet Potatoes","Butter","Salt","Olive Oil"],opt:["Onion","Carrots","Garlic","Tomato Paste","Cheddar","Milk"],amt:["300g Ground Beef","2 Russet Potatoes","20g Butter","1 Onion","2 Carrots"],steps:["Cube potatoes 2cm, cover with cold salted water. Boil, simmer 12-15 min until fork-tender.","Brown beef, remove. Sauté onion and carrot 4 min. Add garlic and tomato paste 2 min. Return beef.","Drain potatoes, mash with butter, milk, salt, pepper. Spread over beef. Broil 3-4 min for golden peaks."],tip:"Never blend potatoes — it makes wallpaper paste. A fork or masher only."},
+{id:14,name:"Protein Power Scramble",desc:"Fluffy eggs with vegetables. Breakfast of lifters.",cuisine:"American",meal:"Breakfast",time:8,diff:1,macro:{p:28,cal:300,cb:5,f:20},core:["Whole Eggs","Butter","Salt"],opt:["Spinach","Bell Peppers","Mushrooms","Onion","Cheddar","Hot Sauce"],amt:["4 Whole Eggs","15g Butter","Spinach","50g Mushrooms"],steps:["Whisk eggs 60 seconds for air. Season. Melt butter over MEDIUM heat (not high!).","Sauté veggies first if using. Pour eggs in, wait 30 sec.","Gently push set edges to center. Repeat every 15-20 sec.","Pull off heat while STILL slightly wet — residual heat finishes them perfectly."],tip:"Hotel-quality vs rubber = 30 seconds. Pull off while they still look slightly underdone."},
+{id:15,name:"Shakshuka-Style Eggs",desc:"Eggs poached in spiced tomato sauce.",cuisine:"Mediterranean",meal:"Breakfast",time:20,diff:1,macro:{p:24,cal:320,cb:18,f:18},core:["Whole Eggs","Tomato Paste","Olive Oil","Garlic","Cumin","Salt"],opt:["Onion","Bell Peppers","Feta","Paprika","Red Pepper Flakes","Pita Bread"],amt:["3-4 Eggs","45g Tomato Paste","1 Onion","2 cloves Garlic","1 tsp Cumin","30g Feta"],steps:["Sauté diced onion and pepper 4 min. Add garlic, cumin, paprika — 1 min.","Tomato paste 2 min, add 150ml water. Simmer 5 min until thick.","Make wells, crack eggs in. Cover, low heat, 6-8 min until whites set, yolks jiggle. Top with feta."],tip:"Don't stir after adding eggs. Watch the heat — too high makes rubbery whites."},
+{id:16,name:"Egg Fried Rice",desc:"Day-old rice in a screaming hot wok with egg ribbons.",cuisine:"Asian",meal:"Lunch",time:10,diff:1,macro:{p:22,cal:400,cb:48,f:14},core:["Whole Eggs","Basmati Rice","Soy Sauce","Olive Oil","Salt"],opt:["Garlic","Onion","Carrots","Butter","Red Pepper Flakes"],amt:["3 Eggs","2 cups cold Rice","30ml Soy Sauce","15ml Oil","1 Carrot"],steps:["MUST use cold day-old rice from the fridge. Fresh rice = mushy mess.","Hottest burner, biggest pan. Scramble eggs fast into small pieces, remove.","Stir-fry vegetables 2 min. Add cold rice — press flat, let sit 30 sec to toast. Repeat 3-4 times.","Push rice to sides, pour soy sauce onto exposed hot metal (caramelizes instantly). Toss through. Fold in eggs."],tip:"Pour soy sauce onto hot metal, not cold rice — caramelizes the sugars for smoky restaurant flavor."},
+{id:17,name:"Egg & Cheese Bagel",desc:"Bodega-style folded egg with melted cheese. 5 minutes.",cuisine:"American",meal:"Breakfast",time:5,diff:1,macro:{p:30,cal:420,cb:40,f:16},core:["Whole Eggs","Bagels","Butter","Salt"],opt:["Cheddar","Bacon","Avocados","Hot Sauce","Cream Cheese"],amt:["2 Eggs","1 Bagel","10g Butter","1 slice Cheddar"],steps:["Toast bagel, butter while warm.","Melt butter in non-stick over medium. Crack 2 eggs, break yolks, spread so they merge. Season.","When bottom sets (~90 sec), fold in half like a book. Lay cheese on top, cover 30 sec. Stack on bagel."],tip:"The fold gives you a thick restaurant-style egg patty instead of a flat egg that falls out."},
+{id:18,name:"Honey Garlic Salmon",desc:"Caramelized glaze over crispy-skinned salmon.",cuisine:"Asian",meal:"Dinner",time:15,diff:2,macro:{p:34,cal:380,cb:12,f:18},core:["Salmon","Garlic","Honey","Soy Sauce","Olive Oil","Salt"],opt:["Basmati Rice","Broccoli","Asparagus","Butter","Spinach"],amt:["250g Salmon","3 cloves Garlic","20g Honey","15ml Soy Sauce","15ml Oil"],steps:["If serving with rice: "+RICE,"Pat salmon dry. Season flesh. Add oil to COLD pan, place salmon skin-down, THEN turn to medium-high.","Don't touch 4 min. When ~70% opaque, flip. Cook 2 more min. Remove.","Same pan: garlic 30 sec, then honey + soy sauce. Simmer 60 sec until syrupy. Pour over salmon."],tip:"Cold pan + skin down = crispiest skin. Gradual heating renders the fat without sticking."},
+{id:19,name:"Mediterranean Salmon Bowl",desc:"Flaked salmon over quinoa with feta.",cuisine:"Mediterranean",meal:"Lunch",time:20,diff:1,macro:{p:36,cal:440,cb:28,f:20},core:["Salmon","Quinoa","Olive Oil","Salt","Oregano"],opt:["Feta","Spinach","ACV","Avocados","Hummus"],amt:["200g Salmon","100g Quinoa","15ml Oil","30g Feta","Spinach"],steps:[QUIN,"Sear seasoned salmon 4 min per side. Rest 2 min, flake into large chunks.","Bowl: quinoa, spinach, salmon, feta, olive oil + vinegar drizzle."],tip:"Flake into large chunks — big pieces have better texture than shredded."},
+{id:20,name:"Blackened Salmon Tacos",desc:"Cajun-spiced salmon in warm tortillas.",cuisine:"Mexican",meal:"Dinner",time:15,diff:1,macro:{p:34,cal:420,cb:30,f:18},core:["Salmon","Flour Tortilla","Paprika","Chili Powder","Cumin","Olive Oil","Salt"],opt:["Avocados","Salsa","Greek Yogurt","Garlic Powder","Hot Sauce"],amt:["250g Salmon","3 Tortillas","1 tsp each Paprika/Chili/Cumin","1 Avocado"],steps:["Mix spices into a blend. Press firmly onto salmon flesh.","Sear spice-side down 3 min, flip 3 min. Rest, flake into large chunks.","Warm tortillas in dry pan 20 sec per side. Fill with salmon, avocado, salsa."],tip:"Keep salmon in big chunks that hold up to toppings."},
+{id:21,name:"Garlic Butter Shrimp & Rice",desc:"Sizzling prawns in garlic butter.",cuisine:"American",meal:"Dinner",time:12,diff:1,macro:{p:36,cal:400,cb:32,f:14},core:["Shrimp","Butter","Garlic","Basmati Rice","Salt"],opt:["Spinach","Asparagus","Red Pepper Flakes","Parmesan Cheese"],amt:["250g Shrimp","25g Butter","4 cloves Garlic (sliced)","1 cup Rice"],steps:[RICE,"Pat shrimp dry, season. Sear in half the butter 2 min per side until pink C-shape. Remove.","Medium heat: remaining butter + sliced garlic 60 sec. Return shrimp, toss. Serve over rice."],tip:"C shape = perfect. Tight O = overcooked. 4 minutes total."},
+{id:22,name:"Shrimp Stir-Fry Noodles",desc:"Bouncy noodles with seared shrimp.",cuisine:"Asian",meal:"Dinner",time:15,diff:1,macro:{p:34,cal:420,cb:40,f:12},core:["Shrimp","Spaghetti","Soy Sauce","Olive Oil","Garlic","Salt"],opt:["Bell Peppers","Carrots","Broccoli","Teriyaki Sauce","Red Pepper Flakes"],amt:["250g Shrimp","150g Spaghetti","30ml Soy Sauce","100g vegetables"],steps:["Cook spaghetti al dente, drain, toss with a drizzle of oil.","Sear shrimp 2 min per side. Remove. Stir-fry vegetables 2-3 min.","Add noodles. Pour soy sauce down the SIDE of the pan. Toss aggressively. Add shrimp back."],tip:"Spaghetti works perfectly as a stir-fry noodle."},
+{id:23,name:"Lemon Garlic Shrimp Pasta",desc:"Bright, garlicky, creamy without cream.",cuisine:"Italian",meal:"Dinner",time:18,diff:1,macro:{p:38,cal:460,cb:42,f:14},core:["Shrimp","Penne","Garlic","Olive Oil","Butter","Salt"],opt:["Parmesan Cheese","Spinach","Red Pepper Flakes"],amt:["250g Shrimp","150g Penne","4 cloves Garlic","15ml Oil","15g Butter","20g Parmesan"],steps:["Cook penne 1 min less than package. Reserve 1 mug pasta water. Drain.","Sear shrimp in oil 2 min per side. Remove. Medium heat: butter + garlic 60 sec.","Add pasta + 80ml pasta water. Toss vigorously — starch makes it creamy. Return shrimp, add parmesan."],tip:"Aggressive tossing with starchy water creates a creamy sauce with zero actual cream."},
+{id:24,name:"Crispy Sesame Tofu Bowl",desc:"Golden-crusted tofu in sweet-savory glaze.",cuisine:"Asian",meal:"Dinner",time:20,diff:2,macro:{p:22,cal:380,cb:38,f:16},core:["Tofu","Soy Sauce","Olive Oil","Salt"],opt:["Basmati Rice","Broccoli","Carrots","Teriyaki Sauce","Garlic","Honey","Tahini"],amt:["300g Tofu","30ml Soy Sauce","15ml Oil","15g Honey","1 cup Rice"],steps:["PRESS tofu: wrap in towel, heavy pan on top, 15 min. Non-negotiable.","If serving with rice: "+RICE,"Cut into 2cm cubes, toss with oil + salt. Hot pan, single layer, 3-4 min per side until golden.","Mix soy sauce + honey + garlic. Pour over crispy tofu, toss 60 sec until sticky. Serve over rice."],tip:"Every minute pressing = crispier tofu. Unpressed tofu = soggy."},
+{id:25,name:"Tofu Scramble",desc:"Plant-based scrambled eggs with turmeric.",cuisine:"American",meal:"Breakfast",time:10,diff:1,macro:{p:18,cal:240,cb:8,f:14},core:["Tofu","Olive Oil","Turmeric","Salt"],opt:["Spinach","Bell Peppers","Onion","Mushrooms","Garlic Powder","Hot Sauce"],amt:["300g Tofu","15ml Oil","1 tsp Turmeric","Spinach"],steps:["Crumble tofu by hand — mix big chunks and small crumbles for texture.","Sauté veggies 3-4 min if using. Add tofu, turmeric, garlic powder, salt, pepper. Cook 5-7 min.","Fold in spinach last 30 sec. Serve with hot sauce."],tip:"Turmeric + black pepper = 2000% more bioavailability. Always pair them."},
+{id:26,name:"Loaded Tuna Melt",desc:"Open-faced, broiled until cheese bubbles.",cuisine:"American",meal:"Lunch",time:10,diff:1,macro:{p:38,cal:400,cb:28,f:16},core:["Canned Tuna","Cheddar","Sourdough","Mayonnaise","Salt"],opt:["Mustard","Onion","Pickles","Hot Sauce"],amt:["1 can Tuna","2 slices Sourdough","30g Cheddar","15g Mayonnaise"],steps:["Drain tuna, flake, mix with mayo, mustard, diced onion, salt, pepper.","Toast sourdough. Pile tuna on. Cover with cheese. Broil 2-3 min — watch constantly!"],tip:"The broiler goes from perfect to burned in 15 seconds. Don't walk away."},
+{id:27,name:"Mediterranean Tuna & Chickpea Salad",desc:"No-cook protein stack. 5 minutes.",cuisine:"Mediterranean",meal:"Lunch",time:5,diff:1,macro:{p:38,cal:360,cb:22,f:14},core:["Canned Tuna","Chickpeas","Olive Oil","Salt"],opt:["Onion","ACV","Oregano","Feta","Spinach"],amt:["1 can Tuna","100g Chickpeas","15ml Oil","30g Feta"],steps:["Drain tuna, flake. Rinse chickpeas. Combine with fine-diced onion.","Dress with olive oil, vinegar, oregano, salt, pepper. Crumble feta on top."],tip:"Acid (vinegar) transforms this — makes canned tuna taste remarkably fresh."},
+{id:28,name:"Pan-Seared Pork Chops",desc:"Golden-crusted with butter-garlic finish.",cuisine:"American",meal:"Dinner",time:15,diff:2,macro:{p:38,cal:380,cb:2,f:18},core:["Pork Chops","Butter","Garlic","Salt","Black Pepper","Olive Oil"],opt:["Asparagus","Russet Potatoes","Sweet Potato","Broccoli"],amt:["2 Pork Chops","20g Butter","3 cloves Garlic","15ml Oil"],steps:["Remove chops from fridge 20 min early. Pat dry. Season aggressively.","Oil in heavy skillet, medium-high until barely smoking. Sear 4 min, don't move.","Flip. Add butter and crushed garlic. Tilt pan, spoon foaming butter over chops 3 min. Rest 5 min."],tip:"Basting with garlic butter separates a great chop from a mediocre one."},
+{id:29,name:"Honey Mustard Glazed Pork",desc:"Sweet-tangy caramelized crust.",cuisine:"American",meal:"Dinner",time:18,diff:1,macro:{p:36,cal:400,cb:12,f:16},core:["Pork Chops","Honey","Mustard","Salt","Olive Oil"],opt:["Garlic","Basmati Rice","Sweet Potato","Asparagus"],amt:["2 Pork Chops","20g Honey","15g Mustard","15ml Oil"],steps:["Whisk honey + mustard + salt. Season chops, sear 3-4 min per side.","Last 2 min: brush glaze on. Flip once more for 30 sec to caramelize. Rest 3 min."],tip:"Honey burns fast — only add glaze in the final 2 min. Medium heat, not high."},
+{id:30,name:"Steak & Eggs Power Breakfast",desc:"Seared sirloin with eggs. Fuels PRs.",cuisine:"American",meal:"Breakfast",time:20,diff:2,macro:{p:48,cal:450,cb:2,f:24},core:["Top Sirloin","Whole Eggs","Butter","Salt","Black Pepper"],opt:["Garlic","Spinach","Mushrooms","Hot Sauce","Sourdough"],amt:["200g Sirloin","3 Eggs","20g Butter"],steps:["Room temp steak 20 min. Pat dry, season heavily. Cast iron 3 min — sear 3-4 min per side.","Last minute: add butter, baste. Rest 5 min.","Same pan: fry eggs, spooning steak butter over whites. Slice steak against the grain."],tip:"Cut against the grain (perpendicular to the lines) = tender. With the grain = chewy."},
+{id:31,name:"Philly-Style Steak Skillet",desc:"Paper-thin beef with caramelized peppers and melted cheese.",cuisine:"American",meal:"Lunch",time:15,diff:1,macro:{p:40,cal:420,cb:18,f:20},core:["Top Sirloin","Onion","Bell Peppers","Olive Oil","Salt"],opt:["Cheddar","Swiss Cheese","Mushrooms","Garlic","Flour Tortilla","Pita Bread"],amt:["250g Sirloin (thin)","1 Onion","2 Peppers","15ml Oil","2 slices cheese"],steps:["Freeze steak 15 min to firm, then slice paper-thin.","Cook onions and peppers 6-7 min until caramelized. Remove.","High heat: lay thin steak, chop on the surface as it cooks. 2-3 min. Return veggies, top with cheese, cover 30 sec."],tip:"15-minute freezer trick = paper-thin slices without a commercial slicer."},
+{id:32,name:"Carbonara (The Real One)",desc:"Silky egg-cheese sauce. No cream. Ever.",cuisine:"Italian",meal:"Dinner",time:18,diff:2,macro:{p:36,cal:520,cb:42,f:22},core:["Bacon","Spaghetti","Whole Eggs","Parmesan Cheese","Black Pepper","Salt"],opt:["Garlic","Olive Oil"],amt:["100g Bacon","150g Spaghetti","2 Eggs + 1 yolk","40g Parmesan"],steps:["Cook spaghetti in very salty water. Reserve 1 mug pasta water.","Cut bacon into 1cm pieces, cook in cold dry pan over medium 6-8 min until crispy and fat renders.","Whisk eggs + yolk + most parmesan into a thick paste. Add cracked pepper.","Drain pasta into bacon pan, toss. REMOVE FROM HEAT. Wait 30 sec.","Pour egg mixture over, toss continuously, adding splashes of pasta water until silky."],tip:"OFF the heat. The #1 carbonara sin is adding eggs with the pan still on the stove. Residual warmth = sauce. Direct heat = scrambled eggs."},
+{id:33,name:"Bacon & Egg Breakfast Bowl",desc:"Crispy bacon, soft eggs, golden potatoes.",cuisine:"American",meal:"Breakfast",time:20,diff:1,macro:{p:32,cal:440,cb:28,f:24},core:["Bacon","Whole Eggs","Russet Potatoes","Salt","Olive Oil"],opt:["Cheddar","Onion","Spinach","Hot Sauce","Garlic Powder"],amt:["4 strips Bacon","3 Eggs","1 Russet Potato"],steps:["Dice potato 1cm cubes. Lay bacon in COLD pan, medium heat, 6-8 min until crispy. Chop.","Cook potatoes in bacon fat, turning every 3-4 min, 10-12 min until golden and tender.","Push aside, crack eggs in center, cover 3 min for runny yolks. Top with bacon, cheese, hot sauce."],tip:"Cold pan for bacon. Always. Gradual rendering = even crispiness."},
+{id:34,name:"Bison Power Bowl",desc:"Rich bison over rice with vegetables.",cuisine:"American",meal:"Dinner",time:18,diff:1,macro:{p:38,cal:420,cb:32,f:14},core:["Bison","Olive Oil","Salt","Garlic","Cumin"],opt:["Basmati Rice","Sweet Potato","Onion","Avocados","Salsa"],amt:["250g Bison","1 cup Rice","1 tsp Cumin","Garlic"],steps:[RICE,"Season bison with cumin, garlic, salt. Brown in hot oiled pan in rustic chunks — bison cooks 30% faster than beef.","Bowl: rice, bison, vegetables, avocado, salsa."],tip:"Bison is leaner = dries out faster. Pull off heat earlier than you would for ground beef."},
+{id:35,name:"Venison Chili",desc:"Lean wild game chili. Maximum spice absorption.",cuisine:"American",meal:"Dinner",time:35,diff:2,macro:{p:44,cal:400,cb:22,f:10},core:["Venison","Tomato Paste","Chili Powder","Cumin","Salt","Olive Oil"],opt:["Onion","Garlic","Black Beans","Cheddar","Hot Sauce","Paprika"],amt:["350g Venison","45g Tomato Paste","1 tbsp Chili Powder","1 tsp Cumin","1 Onion","Black Beans"],steps:["Brown venison in batches with extra oil (very lean). Add onion 3 min.","Spices + tomato paste 2 min. Add beans and 250ml water. Simmer 25 min."],tip:"Keep venison in chunks — lean meat dries out when broken too fine."},
+{id:36,name:"BBQ Seitan & Rice",desc:"Smoky, saucy, insane protein.",cuisine:"American",meal:"Dinner",time:12,diff:1,macro:{p:52,cal:440,cb:38,f:8},core:["Seitan","BBQ Sauce","Olive Oil","Salt"],opt:["Basmati Rice","Onion","Bell Peppers","Sweet Potato"],amt:["200g Seitan","45ml BBQ Sauce","15ml Oil","1 cup Rice"],steps:[RICE,"Slice seitan thin (~0.5cm). Hot pan, single layer, 3-4 min per side until crispy.","Add BBQ sauce, toss 60 sec until sticky. Serve over rice."],tip:"Don't rush the sear — seitan gets exponentially better the crispier it gets."},
+{id:37,name:"High-Protein Overnight Oats",desc:"Prep tonight, grab tomorrow.",cuisine:"American",meal:"Breakfast",time:5,diff:1,macro:{p:35,cal:400,cb:45,f:12},core:["Oats","Greek Yogurt","Milk","Salt"],opt:["Whey Protein","Peanut Butter","Honey","Banana","Cinnamon","Chocolate Chips"],amt:["60g Oats","100g Yogurt","120ml Milk","1 scoop Whey","15g PB"],steps:["Combine oats, yogurt, milk, protein powder in jar. Liquid should just cover oats.","Add PB, honey, cinnamon. Stir thoroughly. Cover, fridge 4+ hours.","Morning: stir. Too thick → add milk. Too thin → add yogurt. Top with banana."],tip:"The ratio is forgiving — adjust thickness to your preference."},
+{id:38,name:"PB Banana Protein Oats",desc:"Warm, gooey, tastes like dessert.",cuisine:"American",meal:"Breakfast",time:8,diff:1,macro:{p:32,cal:450,cb:50,f:16},core:["Oats","Peanut Butter","Banana","Milk","Salt"],opt:["Whey Protein","Honey","Cinnamon","Chocolate Chips","Maple Syrup"],amt:["60g Oats","30g PB","1 Banana","150ml Milk"],steps:["Oats + milk in pot, medium heat. Slice HALF the banana in and mash as you stir — it dissolves into a natural sweetener.","Cook 4-5 min until thick. Off heat: stir in PB and protein powder. Top with remaining banana, honey, cinnamon."],tip:"Mash banana INTO the oats while cooking — it transforms the texture."},
+{id:39,name:"Cottage Cheese Power Bowl",desc:"High-casein, low-effort. Sweet or savory.",cuisine:"American",meal:"Snack",time:3,diff:1,macro:{p:24,cal:260,cb:20,f:8},core:["Cottage Cheese","Salt"],opt:["Honey","Banana","Peanut Butter","Cinnamon","Avocados","Bagel Seasoning"],amt:["200g Cottage Cheese","Toppings of choice"],steps:["Scoop cottage cheese. SWEET: honey, banana, PB, cinnamon. SAVORY: pepper, olive oil, bagel seasoning, avocado."],tip:"Cottage cheese before bed feeds muscles with slow-digesting casein while you sleep."},
+{id:40,name:"Red Lentil Curry",desc:"Creamy spiced lentils. No meat needed.",cuisine:"Indian",meal:"Dinner",time:25,diff:1,macro:{p:20,cal:380,cb:48,f:10},core:["Lentils","Curry Powder","Garlic","Onion","Olive Oil","Salt"],opt:["Tomato Paste","Spinach","Basmati Rice","Turmeric","Cumin"],amt:["150g Red Lentils","2 tsp Curry Powder","3 cloves Garlic","1 Onion","1 cup Rice"],steps:["If serving with rice: "+RICE,"Rinse lentils. Sauté onion 5 min, add garlic + spices 1 min to bloom.","Add tomato paste 1 min, then lentils + 500ml water. Simmer 18-20 min — lentils naturally break down into thick creamy dal.","Season generously (lentils absorb tons of salt). Wilt spinach in at end."],tip:"Red lentils dissolve into creaminess — that's the point. Stir often near the end."},
+{id:41,name:"Chickpea Shakshuka",desc:"Spiced chickpeas in tomato sauce with eggs.",cuisine:"Mediterranean",meal:"Dinner",time:20,diff:1,macro:{p:28,cal:380,cb:30,f:16},core:["Chickpeas","Whole Eggs","Tomato Paste","Cumin","Olive Oil","Garlic","Salt"],opt:["Onion","Bell Peppers","Feta","Paprika","Pita Bread"],amt:["200g Chickpeas","3 Eggs","45g Tomato Paste","1 tsp Cumin","30g Feta"],steps:["Sauté onion 4 min. Add garlic, cumin, paprika 1 min. Tomato paste + 150ml water, simmer 3 min.","Add rinsed chickpeas, simmer 5 min. Make wells, crack eggs in. Cover, low 6-8 min. Top with feta."],tip:"Almost any vegetable can go into the sauce — great fridge-cleanout meal."},
+{id:42,name:"Egg White Veggie Omelette",desc:"High-volume, low-cal protein canvas.",cuisine:"American",meal:"Breakfast",time:8,diff:1,macro:{p:26,cal:200,cb:6,f:6},core:["Egg Whites","Olive Oil","Salt"],opt:["Spinach","Mushrooms","Bell Peppers","Onion","Cheddar","Feta","Hot Sauce"],amt:["200g Egg Whites","Spinach","50g Mushrooms","30g cheese"],steps:["Sauté veggies 3 min. Remove. MEDIUM-LOW heat (critical for egg whites!).","Pour whites in. Set 2-3 min undisturbed. Place veggies + cheese on one half. Fold over. Cook 1 min."],tip:"Low heat is everything with egg whites. High heat = rubbery. Medium-low + patience = tender."},
+{id:43,name:"Chicken Tikka Rice Bowl",desc:"Yogurt-marinated chicken with warm spices.",cuisine:"Indian",meal:"Dinner",time:25,diff:2,macro:{p:40,cal:460,cb:35,f:14},core:["Chicken Breast","Greek Yogurt","Curry Powder","Garlic","Basmati Rice","Olive Oil","Salt"],opt:["Onion","Turmeric","Cumin","Paprika","Spinach"],amt:["250g Chicken Breast","60g Yogurt","2 tsp Curry Powder","1 tsp Turmeric","1 cup Rice"],steps:["Mix yogurt + spices + garlic into marinade. Coat 2cm chicken cubes. 10 min minimum.","Rice: "+RICE,"Hot oiled pan. Lift chicken, let excess drip. Single layer. Cook 3-4 min per side for charred spots.","Serve over rice with extra yogurt drizzle and paprika."],tip:"Yogurt marinade tenderizes chicken while carrying spice flavor deep into the meat."},
+{id:44,name:"Turkey & Black Bean Burrito Bowl",desc:"Deconstructed burrito for cleaner macros.",cuisine:"Mexican",meal:"Lunch",time:15,diff:1,macro:{p:38,cal:480,cb:45,f:14},core:["Ground Turkey","Black Beans","Basmati Rice","Chili Powder","Cumin","Salt","Olive Oil"],opt:["Onion","Garlic","Salsa","Cheddar","Avocados","Hot Sauce"],amt:["200g Turkey","100g Black Beans","1 cup Rice","1 tsp each Chili/Cumin"],steps:["Rice: "+RICE,"Brown turkey with spices and garlic 5-6 min. Warm rinsed beans.","Bowl: rice, turkey, beans, salsa, cheese, avocado, hot sauce."],tip:"For restaurant rice, cook with a garlic clove and lime juice in the water."},
+{id:45,name:"Mushroom & Spinach Quesadilla",desc:"Crispy tortilla, melty cheese, earthy mushrooms.",cuisine:"Mexican",meal:"Lunch",time:10,diff:1,macro:{p:24,cal:380,cb:30,f:18},core:["Flour Tortilla","Cheddar","Mushrooms","Spinach","Olive Oil","Salt"],opt:["Onion","Garlic","Salsa","Hot Sauce","Mozzarella"],amt:["2 Tortillas","60g Cheddar","100g Mushrooms","Spinach"],steps:["Slice mushrooms 0.5cm. Cook in oil, don't stir 3 min until golden. Total 5 min. Wilt spinach 30 sec.","Tortilla flat, cheese + mushrooms on one half. Fold. DRY pan (no oil), medium heat, 2-3 min per side."],tip:"Dry pan, no oil on the outside — tortilla crisps from its own starch."},
+{id:46,name:"Shrimp Curry",desc:"Quick coconut-free curry. Ready before the rice.",cuisine:"Indian",meal:"Dinner",time:15,diff:1,macro:{p:32,cal:340,cb:18,f:14},core:["Shrimp","Curry Powder","Tomato Paste","Garlic","Olive Oil","Salt"],opt:["Onion","Basmati Rice","Turmeric","Cumin","Spinach","Heavy Cream"],amt:["250g Shrimp","2 tsp Curry Powder","30g Tomato Paste","1 Onion"],steps:["Start rice first: "+RICE,"Sauté onion 3 min. Add garlic + spices 1 min. Tomato paste + 120ml water, simmer 4 min.","Add shrimp — done the moment they turn pink and curl into a C. Stir in cream if available."],tip:"Shrimp cook incredibly fast — add last. The moment they turn pink, they're done."},
+{id:47,name:"Protein Pancakes",desc:"Fluffy stacks with hidden protein.",cuisine:"American",meal:"Breakfast",time:12,diff:1,macro:{p:30,cal:380,cb:35,f:12},core:["Oats","Whole Eggs","Banana","Salt"],opt:["Whey Protein","Milk","Cinnamon","Peanut Butter","Butter","Chocolate Chips","Maple Syrup"],amt:["60g Oats","2 Eggs","1 Banana","1 scoop Whey Protein"],steps:["Blend oats to powder (or use as-is). Mash banana, whisk with eggs, protein, splash milk, salt.","MEDIUM-LOW heat, buttered pan. ~60ml batter per pancake. Wait for surface bubbles and dry edges (2-3 min). Flip, 1-2 min.","Stack with PB, banana, maple syrup."],tip:"Banana = sweetener + binder. Riper = sweeter pancakes."},
+{id:48,name:"Tuna Pita Pocket",desc:"Stuffed pita with protein-packed tuna.",cuisine:"Mediterranean",meal:"Lunch",time:5,diff:1,macro:{p:32,cal:350,cb:30,f:12},core:["Canned Tuna","Pita Bread","Mayonnaise","Salt"],opt:["Onion","Pickles","Mustard","Spinach","Hot Sauce","Feta"],amt:["1 can Tuna","1 Pita","15g Mayo","Spinach"],steps:["Drain tuna, mix with mayo, fine onion, pickles, salt, pepper.","Warm pita in dry pan 20 sec per side (softens, pocket opens easily). Cut in half, stuff with spinach and tuna."],tip:"Always warm pita first. Cold = cracks. Warm = soft and pliable."},
+{id:49,name:"Beef Kofta-Style Skillet",desc:"Spiced ground beef patties. Street food energy.",cuisine:"Mediterranean",meal:"Dinner",time:18,diff:1,macro:{p:36,cal:420,cb:24,f:18},core:["Lean Ground Beef","Cumin","Garlic","Onion","Salt","Olive Oil"],opt:["Pita Bread","Hummus","Feta","Spinach","Oregano","Greek Yogurt"],amt:["300g Ground Beef","1 tsp Cumin","2 cloves Garlic","1/2 Onion"],steps:["GRATE onion and garlic into meat (distributes flavor evenly — the kofta secret).","Add cumin, salt, pepper, oregano. Mix, don't overwork. Shape small oval patties.","Sear 3 min per side in hot oiled pan. Serve in warm pita with hummus, spinach, feta."],tip:"Grating onion instead of dicing = even flavor in every bite and maximum moisture."},
+{id:50,name:"Chicken Caesar Wrap",desc:"Classic Caesar rolled tight. Gym bag lunch.",cuisine:"American",meal:"Lunch",time:10,diff:1,macro:{p:38,cal:400,cb:28,f:16},core:["Chicken Breast","Flour Tortilla","Parmesan Cheese","Olive Oil","Salt"],opt:["Garlic","Mayonnaise","Mustard","Spinach","Kale","ACV"],amt:["200g Chicken Breast","1 Tortilla","20g Parmesan","Greens"],steps:["If not pre-cooked: season chicken, sear 5 min per side. Rest 5 min, slice.","Quick dressing: mayo + parmesan + vinegar + garlic + pepper.","Tortilla flat, dressing down center, greens, chicken, parmesan. Fold bottom up, sides in, roll tight.","Upgrade: press seam-down in a dry pan 1 min per side for crispy sealed wrap."],tip:"Seam-down in a hot dry pan = warm, crispy, sealed, with melted cheese inside."}
+];
+const recipeDB=R;
+
+// ===========================================
+// PANTRY RENDERING (with search through extended DB)
+// ===========================================
+function renderPantry(term=""){
+    const root=document.getElementById('pantry-root');
+    const extRoot=document.getElementById('search-ext-results');
+    root.innerHTML="";extRoot.innerHTML="";
+
+    // Core categories
+    for(const[dept,items]of Object.entries(pantryData)){
+        const vis=items.filter(i=>!term||i.n.toLowerCase().includes(term.toLowerCase()));
+        if(vis.length===0&&dept==="Your Items"&&!term)continue;
+        if(vis.length===0&&term)continue;
+        const b=document.createElement('div');b.className=`dept-card ${term?'active':''}`;
+        b.innerHTML=`<div class="dept-trigger" onclick="this.parentElement.classList.toggle('active')"><span>${dept} <span style="color:var(--text-muted);font-weight:500;font-size:0.8rem;">(${vis.length})</span></span><span class="arrow">▼</span></div><div class="dept-content">${vis.map(i=>renderItemHTML(i)).join('')}</div>`;
+        root.appendChild(b);
+    }
+
+    // Extended search results
+    if(term&&term.length>=2){
+        const extMatches=allExtItems.filter(i=>i.n.toLowerCase().includes(term.toLowerCase())&&!isCoreItem(i.n));
+        if(extMatches.length>0){
+            extRoot.innerHTML=`<div class="search-results-label">More items found</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;">${extMatches.map(i=>renderItemHTML(i,true)).join('')}</div>`;
+        }
+    }
+    updateIntel();
+}
+
+function isCoreItem(name){
+    for(const[d,items]of Object.entries(pantryData)){for(const i of items)if(i.n===name)return true;}return false;
+}
+
+function renderItemHTML(i,isExt=false){
+    const sel=selectedItems.has(i.n)?'selected':'';
+    const chk=selectedItems.has(i.n)?'checked':'';
+    const extLabel=isExt?`<span class="ext-badge">NEW</span>`:'';
+    return`<div class="item ${sel}" id="i-${CSS.escape(i.n)}" onclick="toggleItem('${i.n.replace(/'/g,"\\'")}',${i.p},${isExt})"><input type="checkbox" ${chk}><span>${i.n}${extLabel}</span><button class="info-btn" onclick="openInfo(event,'${i.n.replace(/'/g,"\\'")}',${i.p},'${(i.d||'').replace(/'/g,"\\'")}')">i</button></div>`;
+}
+
+function toggleItem(name,protein,isExtended){
+    const el=document.getElementById(`i-${CSS.escape(name)}`);
+    if(selectedItems.has(name)){
+        selectedItems.delete(name);
+        if(el){el.classList.remove('selected');el.querySelector('input').checked=false;}
+    }else{
+        selectedItems.add(name);
+        if(el){el.classList.add('selected');el.querySelector('input').checked=true;}
+        // Auto-add to User Library if it's an extended item or custom
+        if(isExtended||!isCoreItem(name)){
+            const ext=extDB.find(e=>e.n===name);
+            addToUserLib({n:name,p:protein||(ext?ext.p:0)});
+        }
+    }
+    document.getElementById('sel-count').textContent=selectedItems.size;
+    updateIntel();
+}
+
+function clearSearch(){document.getElementById('search-bar').value="";document.getElementById('recipe-output').style.display='none';document.getElementById('search-ext-results').innerHTML="";renderPantry();}
+function updateIntel(){
+    const eff=getEffectiveItems();
+    const pat=document.getElementById('pattern-text'),shop=document.getElementById('shop-text');
+    const top=Object.entries(cookedHistory).sort((a,b)=>b[1]-a[1])[0];
+    pat.innerHTML=top?`${top[0]} <span style="font-size:0.72rem;color:var(--text-muted);">(${top[1]}x)</span>`:"No history yet";
+    if(selectedItems.size===0){shop.innerHTML="Select items";shop.style.color="var(--accent)";return;}
+    let mc=0;recipeDB.forEach(r=>{const cm=r.core.filter(c=>eff.has(c)).length;if(cm/r.core.length>=0.7)mc++;});
+    if(mc>0){shop.innerHTML=`${mc} meals unlocked`;shop.style.color="var(--primary)";}
+    else{shop.innerHTML="Add a protein source";shop.style.color="var(--warn)";}
+}
+function openInfo(e,n,p,d){e.stopPropagation();document.getElementById('m-name').innerText=n;document.getElementById('m-pro').innerText=`${p}g Protein / 100g`;document.getElementById('m-desc').innerText=d||'Pantry ingredient.';document.getElementById('overlay-info').style.display='flex';}
+
+// ===========================================
+// MATCHING ENGINE (with substitution awareness)
+// ===========================================
+function generateRecipes(){
+    const eff=getEffectiveItems();
+    if(selectedItems.size===0)return alert("Select items first.");
+    const scored=recipeDB.map(r=>{
+        const ch=r.core.filter(c=>eff.has(c)),cm=r.core.filter(c=>!eff.has(c)),oh=r.opt.filter(o=>eff.has(o));
+        const cp=ch.length/r.core.length,ts=cp*0.8+(oh.length/Math.max(r.opt.length,1))*0.2;
+        return{...r,corePercent:cp,totalScore:ts,coreHave:ch,coreMiss:cm,optHave:oh};
+    }).filter(r=>r.corePercent>=0.6).sort((a,b)=>b.totalScore-a.totalScore);
+    // Shuffle within score tiers
+    const tiers={};scored.forEach(r=>{const t=Math.floor(r.totalScore*10);if(!tiers[t])tiers[t]=[];tiers[t].push(r);});
+    lastResults=[];Object.keys(tiers).sort((a,b)=>b-a).forEach(k=>{const g=tiers[k];for(let i=g.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[g[i],g[j]]=[g[j],g[i]];}lastResults.push(...g);});
+    activeFilters={cuisine:'All',meal:'All',time:'All'};renderFilters();applyFilters();
+    document.getElementById('recipe-output').style.display='block';switchTab('pantry');
+    setTimeout(()=>document.getElementById('recipe-output').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+function renderFilters(){
+    const c=['All',...new Set(lastResults.map(r=>r.cuisine))],m=['All',...new Set(lastResults.map(r=>r.meal))],t=['All','Quick (≤15m)','Medium (≤30m)','Involved (30m+)'];
+    document.getElementById('filter-cuisine').innerHTML=c.map(x=>`<div class="chip ${activeFilters.cuisine===x?'active':''}" onclick="setF('cuisine','${x}')">${x}</div>`).join('');
+    document.getElementById('filter-meal').innerHTML=m.map(x=>`<div class="chip ${activeFilters.meal===x?'active':''}" onclick="setF('meal','${x}')">${x}</div>`).join('');
+    document.getElementById('filter-time').innerHTML=t.map(x=>`<div class="chip ${activeFilters.time===x?'active':''}" onclick="setF('time','${x}')">${x}</div>`).join('');
+}
+function setF(t,v){activeFilters[t]=v;renderFilters();applyFilters();}
+function applyFilters(){
+    let f=lastResults;if(activeFilters.cuisine!=='All')f=f.filter(r=>r.cuisine===activeFilters.cuisine);if(activeFilters.meal!=='All')f=f.filter(r=>r.meal===activeFilters.meal);
+    if(activeFilters.time!=='All'){if(activeFilters.time.includes('Quick'))f=f.filter(r=>r.time<=15);else if(activeFilters.time.includes('Medium'))f=f.filter(r=>r.time<=30);else f=f.filter(r=>r.time>30);}
+    const list=document.getElementById('recipe-list');document.getElementById('recipe-count').textContent=`${f.length} meal${f.length!==1?'s':''} found`;
+    if(!f.length){list.innerHTML=`<div style="text-align:center;padding:30px;color:var(--text-muted);">No meals match these filters.</div>`;return;}
+    list.innerHTML=f.map(r=>{const mp=Math.round(r.corePercent*100),full=mp===100;return`<div class="recipe-card ${full?'':'partial'}" onclick='openRecipe(${r.id})'><div class="rc-top"><div class="rc-badges"><span class="badge badge-cuisine">${r.cuisine}</span><span class="badge badge-time">${r.time}m</span><span class="badge badge-meal">${r.meal}</span></div><span class="rc-match ${full?'full':'pm'}">${full?'✓ Ready':mp+'%'}</span></div><div class="rc-name">${r.name}</div><div class="rc-desc">${r.desc}</div><div class="rc-macros"><span><strong style="color:var(--primary);">${r.macro.p}g</strong> pro</span><span><strong>${r.macro.cal}</strong> cal</span><span><strong>${r.macro.cb}g</strong> carb</span><span><strong>${r.macro.f}g</strong> fat</span></div>${r.coreMiss.length?`<div class="rc-missing">Missing: ${r.coreMiss.join(', ')}</div>`:''}</div>`;}).join('');
+}
+
+// ===========================================
+// RECIPE MODAL
+// ===========================================
+function openRecipe(id){const r=lastResults.find(x=>x.id===id);if(!r)return;activeRecipe=r;currentServings=1;renderRM(r);document.getElementById('overlay-recipe').style.display='flex';}
+function renderRM(r){const s=currentServings,pct=Math.round((r.macro.p*s/targets.p)*100),eff=getEffectiveItems(),allIng=[...new Set([...r.core,...r.opt])],ingS=allIng.map(i=>({name:i,have:eff.has(i),amount:r.amt.find(a=>a.includes(i))||i}));
+document.getElementById('recipe-content').innerHTML=`<h2>${r.name}</h2><p style="color:var(--text-muted);margin-top:-5px;font-size:0.88rem;">${r.desc}</p><div class="modal-tracker"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.78rem;text-transform:uppercase;color:var(--text-muted);">Nutrition</strong><div class="serving-control"><button class="serving-btn" onclick="adjS(-1)">−</button><span style="font-weight:800;min-width:60px;text-align:center;font-size:0.88rem;">${s} srv</span><button class="serving-btn" onclick="adjS(1)">+</button></div></div><div class="macro-grid"><div class="macro-item pro"><div class="val">${r.macro.p*s}g</div><div class="ml">Protein</div></div><div class="macro-item cal"><div class="val">${r.macro.cal*s}</div><div class="ml">Calories</div></div><div class="macro-item carb"><div class="val">${r.macro.cb*s}g</div><div class="ml">Carbs</div></div><div class="macro-item fat"><div class="val">${r.macro.f*s}g</div><div class="ml">Fat</div></div></div><div class="progress-bg" style="margin-top:10px;"><div class="progress-fill" id="pf"></div></div><p style="font-size:0.75rem;color:var(--text-muted);margin:3px 0 0;"><strong>${Math.min(pct,100)}%</strong> of ${targets.p}g protein goal</p></div><h4>Ingredients</h4><div class="ing-list">${ingS.map(i=>`<div class="ing-item"><span>${i.amount}</span><span class="${i.have?'have':'need'}">${i.have?'✓':'✗'}</span></div>`).join('')}</div><h4>Method</h4>${r.steps.map((st,i)=>`<div class="step-box"><strong>Step ${i+1}</strong><br>${st}</div>`).join('')}<div class="chef-note"><strong>Chef's Note:</strong> ${r.tip}</div>`;
+setTimeout(()=>{const f=document.getElementById('pf');if(f)f.style.width=Math.min(pct,100)+'%';},50);}
+function adjS(d){currentServings=Math.max(1,Math.min(10,currentServings+d));if(activeRecipe)renderRM(activeRecipe);}
+function logRecipe(){if(!activeRecipe)return;addMealToLog(activeRecipe.name,currentServings,activeRecipe.macro);activeRecipe.core.forEach(i=>{cookedHistory[i]=(cookedHistory[i]||0)+1;});debouncedSave();document.getElementById('overlay-recipe').style.display='none';updateIntel();}
+
+// ===========================================
+// SEARCH
+// ===========================================
+document.getElementById('search-bar').addEventListener('input',e=>renderPantry(e.target.value));
+
+// ===========================================
+// INIT
+// ===========================================
+// Init handled by Firebase onAuthStateChanged listener above
+</script>
+</body>
+</html>
